@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "9f5acfb9fabc5503acd3",
+  "position": {
+    "x": 10,
+    "y": 80,
+    "z": 6000,
+    "width": 200,
+    "height": 90,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Products Tracked"
+                }
+              },
+              "queryRef": "Metrics.Products Tracked",
+              "nativeQueryRef": "Products Tracked",
+              "displayName": "Products tracked"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "1bfa2c63ec8f5f1287f5",
+  "position": {
+    "x": 1070,
+    "y": 124,
+    "z": 11000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Items To Check"
+                }
+              },
+              "queryRef": "Metrics.Items To Check",
+              "nativeQueryRef": "Items To Check",
+              "displayName": "Matches to check"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

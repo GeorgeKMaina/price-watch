@@ -1,0 +1,97 @@
+table ScraperRuns
+	lineageTag: 1a6c3e4d-9bab-5ed9-9d7f-97af076393dd
+
+	column competitor
+		dataType: string
+		lineageTag: 4f5537e9-721d-5c10-b06e-396086677121
+		summarizeBy: none
+		sourceColumn: competitor
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: e2c73af2-8577-5be9-a97f-d4daa8e3bbb4
+		summarizeBy: none
+		sourceColumn: started_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column finished_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		lineageTag: bdcff1f2-83bd-5269-8b6b-3c04667776e6
+		summarizeBy: none
+		sourceColumn: finished_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column status
+		dataType: string
+		lineageTag: f906f1fc-1e20-5eca-b43a-60f7838a65a4
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = Automatic
+
+	column items_seen
+		dataType: int64
+		formatString: #,0
+		lineageTag: fbd274fe-b06c-5dff-be62-c4a39173879a
+		summarizeBy: none
+		sourceColumn: items_seen
+
+		annotation SummarizationSetBy = Automatic
+
+	column items_changed
+		dataType: int64
+		formatString: #,0
+		lineageTag: 6d75e448-daea-56ad-84a9-8c367e3a0e9a
+		summarizeBy: none
+		sourceColumn: items_changed
+
+		annotation SummarizationSetBy = Automatic
+
+	column error
+		dataType: string
+		lineageTag: 8f270f87-c12a-57e5-ba7b-9232f3763b70
+		summarizeBy: none
+		sourceColumn: error
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ScraperRuns = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_scraper_runs",
+				            Query = [select = "*", order = "started_at", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"competitor", "started_at", "finished_at", "status", "items_seen", "items_changed", "error"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"competitor", type text},
+				        {"started_at", type datetimezone},
+				        {"finished_at", type datetimezone},
+				        {"status", type text},
+				        {"items_seen", Int64.Type},
+				        {"items_changed", Int64.Type},
+				        {"error", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

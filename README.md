@@ -89,6 +89,20 @@ From the second day on, price changes and promos start appearing.
   running on the first day a product was seen are flagged `started_before_tracking = Yes`, because their real
   start is unknown.
 - **Products that disappear** from a site keep their history; their `last_seen` date stops moving.
+- **Offer details besides the price** (table `offers`, written only when they change):
+
+  | Retailer | What is recorded |
+  |---|---|
+  | Naivas | the promo's planned end date, and the campaign tag ("Black Friday", "Online Exclusive") |
+  | Foodplus | the offer's end date ("18 days left") and its offer section (Flash / Weekly / Special Offers) |
+  | Quickmart | the homepage banner or featured section a product is in ("Christmas Bundle", "Buy in Bulk") |
+
+  `v_offers` = offers running now, `v_offer_history` = every change (an empty row = the offer ended).
+- **Pack offers** (`v_pack_offers`): offers built into the product itself, read from its name, e.g.
+  "3+1 FREE" / "Buy 2 Get 1" (Buy X get Y free), "+50% Extra", "1Kg+400G Banded" (Extra free),
+  "+ Free Gift", "Save 140", "Shampoo + Conditioner" / "Twin Pack" (Bundle). `first_seen` and
+  `last_seen` show when the pack appeared on and left the site. Till-only multi-buys and leaflet
+  offers aren't shown on the websites, so they can't be collected.
 
 ## Choose what to track: `config/`
 

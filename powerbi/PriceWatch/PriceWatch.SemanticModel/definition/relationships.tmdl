@@ -1,0 +1,44 @@
+relationship 37f207dd-3074-5ba7-b307-1c6f617d53fa
+	fromColumn: Products.item_key
+	toColumn: Items.item_key
+
+relationship 78b45bc6-0389-5fac-b8a5-0866ce45a776
+	fromColumn: MatchReview.item_key
+	toColumn: Items.item_key
+
+relationship 3af757e3-3b7c-573f-9da5-335f4051448f
+	fromColumn: ItemPrices.item_key
+	toColumn: Items.item_key
+
+relationship 411472ef-70f6-5944-8139-e20110f8ef73
+	fromColumn: Position.item_key
+	toColumn: Items.item_key
+
+relationship 90dfe373-1917-527d-ba2f-5485d91b3f7e
+	fromColumn: DailyPrices.product_id
+	toColumn: Products.product_id
+
+relationship 98dc53ac-82b3-5d7e-aad7-6794804644ce
+	fromColumn: PricePeriods.product_id
+	toColumn: Products.product_id
+
+relationship 3f5c33e2-e06e-5f81-bd75-f852f300c950
+	fromColumn: PriceChanges.product_id
+	toColumn: Products.product_id
+
+relationship d281865e-bb29-5558-acab-fa9ef9d5da73
+	fromColumn: Promotions.product_id
+	toColumn: Products.product_id
+
+relationship bde27caf-f876-5480-a08d-2e2974a7c053
+	fromColumn: DailyPrices.date
+	toColumn: Date.Date
+
+relationship 563f047d-ff18-5c09-9fe4-17e5839f0ba8
+	fromColumn: PriceChanges.date
+	toColumn: Date.Date
+
+relationship 598adbae-fb98-5cb1-992c-fcf2909c1cd8
+	fromColumn: Promotions.start_date
+	toColumn: Date.Date
+

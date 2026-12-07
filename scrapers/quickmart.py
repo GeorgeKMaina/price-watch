@@ -11,6 +11,9 @@ How the site works:
         normal_price = products-price-old if present, else products-price-new
         promo_price  = products-price-new when products-price-old is present, else None
   * Category pages show 30 products per page; page N is <category-url>?page-N.
+  * Offers: the homepage banners and featured sections ("Christmas Bundle", ...) each link to
+    a product collection. Those are read at the start of a run; a product in one gets the
+    section's name as offer_label.
 
 Politeness: one session per run, a pause between every request, and no workarounds if
 the site refuses access. If Quickmart blocks the scraper, the run fails with a clear message
@@ -137,7 +140,9 @@ def _card(card, category, branch):
     if not link or not sid:
         return None
     normal, promo = _prices(card.select_one(".products-price"))
+    offer = {"offer_unknown": True} if _sections is None else {"offer_label": _sections.get(sid["value"])}
     return {
+        **offer,
         "retailer_code": _item_code(card),
         "sku": sid["value"],
         "name": link.get("title") or link.get_text(" ", strip=True),
@@ -148,6 +153,64 @@ def _card(card, category, branch):
         "url": BASE + link["href"] if link["href"].startswith("/") else link["href"],
         "category": category,
     }
+
+
+MAX_SECTION_PAGES = 10   # per homepage section (30 products per page)
+_COLLECTION = re.compile(r"collection-\d+")
+_sections: dict | None = {}   # selprod_id -> label; None = the sections couldn't be read this run
+
+
+def _home_sections(s) -> list[tuple[str, str]]:
+    """The homepage's banners and featured sections ("Christmas Bundle", "Travel in Style"...),
+    each linking to a product collection: [(label, collection url), ...]. The homepage loads
+    more sections as a shopper scrolls (POST /home/index/<page>); those are read too."""
+    pages = [_get(s, BASE + "/").text]
+    for page in range(2, 12):
+        r = s.post(f"{BASE}/home/index/{page}", data={"page": page},
+                   headers={"X-Requested-With": "XMLHttpRequest"}, timeout=30)
+        time.sleep(PAUSE_SECONDS)
+        if r.status_code != 200 or not r.text.strip():
+            break
+        pages.append(r.text)
+    found: dict[str, str] = {}
+    for html in pages:
+        soup = BeautifulSoup(html, "html.parser")
+        for a in soup.select("a.hero-slider-link[href]"):
+            if _COLLECTION.search(a["href"]):
+                img = a.find("img")
+                label = (img.get("alt") or img.get("title")) if img else None
+                found.setdefault(a["href"], f"Homepage banner: {label or 'unnamed'}")
+        for sec in soup.select("section"):
+            h = sec.find(["h1", "h2", "h3"])
+            link = next((a["href"] for a in sec.select("a[href]") if _COLLECTION.search(a["href"])), None)
+            if h and link:
+                found.setdefault(link, "Homepage: " + " ".join(h.get_text(" ", strip=True).split()))
+    return [(label, url if url.startswith("http") else BASE + url) for url, label in found.items()]
+
+
+def _offer_sections(s) -> dict | None:
+    out: dict = {}
+    try:
+        for label, url in _home_sections(s):
+            n = 0
+            for page in range(1, MAX_SECTION_PAGES + 1):
+                soup = BeautifulSoup(_get(s, url if page == 1 else f"{url}&page-{page}").text, "html.parser")
+                new = 0
+                for card in soup.select(".products.productInfoJs"):
+                    sid = card.select_one("input[name=selprod_id]")
+                    if sid and sid["value"] not in out:
+                        out[sid["value"]] = label
+                        new += 1
+                n += new
+                if new == 0 or not soup.select_one(".pagination-item.next"):
+                    break
+            print(f"    homepage section {label}: {n} products", flush=True)
+    except Blocked:
+        raise
+    except Exception as e:  # noqa: BLE001 - prices still get collected; offers marked unknown
+        print(f"    note: couldn't read Quickmart's homepage sections ({e}); offer details skipped this run")
+        return None
+    return out
 
 
 def discover_categories(s) -> list[tuple[str, str]]:
@@ -203,6 +266,7 @@ def scrape_product(s, url, category, branch):
         sid = m.group(1) if m else None
     normal, promo = _prices(main.select_one(".products-price"))
     yield {
+        "offer_unknown": True,   # single product pages: offer sections not checked
         "retailer_code": _item_code(main.select_one("img[src*=product_images_]") or main),
         "sku": sid or url.rstrip("/").split("/")[-1],
         "name": title.get_text(" ", strip=True) if title else None,
@@ -221,6 +285,8 @@ def scrape(targets):
     print(f"    Quickmart branch for {LOCATION['address']}: {branch}")
     if EXPECTED_BRANCH and branch != EXPECTED_BRANCH:
         print(f"    WARNING: expected branch {EXPECTED_BRANCH} (Kiambu), got {branch}: prices may not be comparable")
+    global _sections
+    _sections = _offer_sections(s)
     for t in targets:
         if t["page_type"] == "all":
             yield from crawl_all(

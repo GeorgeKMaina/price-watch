@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "129c97108fd056509b4d",
+  "position": {
+    "x": 10,
+    "y": 216,
+    "z": 10000,
+    "width": 820,
+    "height": 494,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PriceChanges"
+                    }
+                  },
+                  "Property": "date"
+                }
+              },
+              "queryRef": "PriceChanges.date",
+              "nativeQueryRef": "date",
+              "displayName": "Date"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "competitor"
+                }
+              },
+              "queryRef": "Products.competitor",
+              "nativeQueryRef": "competitor",
+              "displayName": "Retailer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "uniform_name"
+                }
+              },
+              "queryRef": "Items.uniform_name",
+              "nativeQueryRef": "uniform_name",
+              "displayName": "Item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "supplier_group"
+                }
+              },
+              "queryRef": "Items.supplier_group",
+              "nativeQueryRef": "supplier_group",
+              "displayName": "Supplier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PriceChanges"
+                    }
+                  },
+                  "Property": "change_label"
+                }
+              },
+              "queryRef": "PriceChanges.change_label",
+              "nativeQueryRef": "change_label",
+              "displayName": "Change"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PriceChanges"
+                    }
+                  },
+                  "Property": "from_price"
+                }
+              },
+              "queryRef": "PriceChanges.from_price",
+              "nativeQueryRef": "from_price",
+              "displayName": "From"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PriceChanges"
+                    }
+                  },
+                  "Property": "to_price"
+                }
+              },
+              "queryRef": "PriceChanges.to_price",
+              "nativeQueryRef": "to_price",
+              "displayName": "To"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PriceChanges"
+                    }
+                  },
+                  "Property": "change_pct"
+                }
+              },
+              "queryRef": "PriceChanges.change_pct",
+              "nativeQueryRef": "change_pct",
+              "displayName": "Change %"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "PriceChanges"
+                  }
+                },
+                "Property": "date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Price changes'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

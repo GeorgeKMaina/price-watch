@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "17d9d144086c54b7a6d4",
+  "position": {
+    "x": 10,
+    "y": 216,
+    "z": 10000,
+    "width": 820,
+    "height": 494,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "start_date"
+                }
+              },
+              "queryRef": "Promotions.start_date",
+              "nativeQueryRef": "start_date",
+              "displayName": "Started"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "competitor"
+                }
+              },
+              "queryRef": "Products.competitor",
+              "nativeQueryRef": "competitor",
+              "displayName": "Retailer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "uniform_name"
+                }
+              },
+              "queryRef": "Items.uniform_name",
+              "nativeQueryRef": "uniform_name",
+              "displayName": "Item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "supplier_group"
+                }
+              },
+              "queryRef": "Items.supplier_group",
+              "nativeQueryRef": "supplier_group",
+              "displayName": "Supplier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "promo_period"
+                }
+              },
+              "queryRef": "Promotions.promo_period",
+              "nativeQueryRef": "promo_period",
+              "displayName": "Period"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "days_on_promo"
+                }
+              },
+              "queryRef": "Promotions.days_on_promo",
+              "nativeQueryRef": "days_on_promo",
+              "displayName": "Days"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "max_discount_pct"
+                }
+              },
+              "queryRef": "Promotions.max_discount_pct",
+              "nativeQueryRef": "max_discount_pct",
+              "displayName": "Max discount %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "ongoing"
+                }
+              },
+              "queryRef": "Promotions.ongoing",
+              "nativeQueryRef": "ongoing",
+              "displayName": "Running"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Promotions"
+                  }
+                },
+                "Property": "start_date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Promo episodes'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "PriceWatch"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "24f030f3-37c9-5c87-83c9-13d2a888f23f"
+  }
+}

@@ -1,0 +1,7 @@
+/// Supabase Project URL (Project Settings > API). The read-only API key is entered as a
+/// 'Web API' credential when Power BI asks, and is never saved in these files.
+expression SupabaseUrl = "https://fqwcsdqynglagegumwdv.supabase.co" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 4a0b811c-9cb8-5b96-9f91-1822a2b22cb2
+
+	annotation PBI_ResultType = Text
+

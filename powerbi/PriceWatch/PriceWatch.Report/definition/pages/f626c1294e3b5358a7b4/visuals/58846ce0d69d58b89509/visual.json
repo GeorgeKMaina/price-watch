@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "58846ce0d69d58b89509",
+  "position": {
+    "x": 220,
+    "y": 80,
+    "z": 7000,
+    "width": 200,
+    "height": 90,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Products On Promo Now"
+                }
+              },
+              "queryRef": "Metrics.Products On Promo Now",
+              "nativeQueryRef": "Products On Promo Now",
+              "displayName": "On promo now"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

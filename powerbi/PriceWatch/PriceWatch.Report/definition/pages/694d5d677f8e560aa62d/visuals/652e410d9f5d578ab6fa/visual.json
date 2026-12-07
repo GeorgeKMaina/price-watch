@@ -1,0 +1,184 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "652e410d9f5d578ab6fa",
+  "position": {
+    "x": 10,
+    "y": 124,
+    "z": 6000,
+    "width": 1260,
+    "height": 586,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "retailer"
+                }
+              },
+              "queryRef": "MatchReview.retailer",
+              "nativeQueryRef": "retailer",
+              "displayName": "Retailer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "retailer_code"
+                }
+              },
+              "queryRef": "MatchReview.retailer_code",
+              "nativeQueryRef": "retailer_code",
+              "displayName": "Their code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "retailer_name"
+                }
+              },
+              "queryRef": "MatchReview.retailer_name",
+              "nativeQueryRef": "retailer_name",
+              "displayName": "Name in their file"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "rank"
+                }
+              },
+              "queryRef": "MatchReview.rank",
+              "nativeQueryRef": "rank",
+              "displayName": "Option"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "web_name"
+                }
+              },
+              "queryRef": "MatchReview.web_name",
+              "nativeQueryRef": "web_name",
+              "displayName": "Website product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "web_sku"
+                }
+              },
+              "queryRef": "MatchReview.web_sku",
+              "nativeQueryRef": "web_sku",
+              "displayName": "web_sku"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "score"
+                }
+              },
+              "queryRef": "MatchReview.score",
+              "nativeQueryRef": "score",
+              "displayName": "Match score"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "MatchReview"
+                    }
+                  },
+                  "Property": "web_url"
+                }
+              },
+              "queryRef": "MatchReview.web_url",
+              "nativeQueryRef": "web_url",
+              "displayName": "Link"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "MatchReview"
+                  }
+                },
+                "Property": "retailer_code"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Suggested website products'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

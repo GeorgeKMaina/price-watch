@@ -1,0 +1,191 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 1915.1833858010752,
+            "y": 486.249447786504
+          },
+          "nodeIndex": "Metrics",
+          "nodeLineageTag": "58189013-4949-5b0e-b43c-7122bddeccad",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2335.277505579495,
+            "y": 486.249447786504
+          },
+          "nodeIndex": "Actions",
+          "nodeLineageTag": "c19a57df-96bc-55df-b06f-7663aa946828",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 533.51812650134821,
+            "y": 237.0595977932781
+          },
+          "nodeIndex": "DailyPrices",
+          "nodeLineageTag": "74f407cc-313b-5310-9acb-7e35876b73a4",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 0,
+            "y": 190.48060966830363
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "51bd9333-f812-5d76-904a-9ef1edaf6396",
+          "size": {
+            "height": 296,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1495.0892660226555,
+            "y": 642.149111148881
+          },
+          "nodeIndex": "ItemPrices",
+          "nodeLineageTag": "a8bccdab-0275-5a17-b0ae-b33a2b03360a",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1074.26218392172,
+            "y": 427.60281089856767
+          },
+          "nodeIndex": "Items",
+          "nodeLineageTag": "ac6a43da-4b83-5f8c-97de-5718a5b25364",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 112.69104440041258,
+            "y": 596.31088070952387
+          },
+          "nodeIndex": "MatchReview",
+          "nodeLineageTag": "72b1138d-8650-59c0-894e-0a1dede1bce1",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1495.0892660226555,
+            "y": 0
+          },
+          "nodeIndex": "Position",
+          "nodeLineageTag": "4f4f97fd-bfd5-5f61-9c09-3aab25621b88",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 564.85498042739778,
+            "y": 1000.4988955730079
+          },
+          "nodeIndex": "PriceChanges",
+          "nodeLineageTag": "2cd19234-3e44-5d1a-84f4-743f14c4a064",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 1147.0642154327056,
+            "y": 771.22284170117587
+          },
+          "nodeIndex": "PricePeriods",
+          "nodeLineageTag": "e4af381a-0bcf-5fa6-b914-ac6e84cb65f4",
+          "size": {
+            "height": 272,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 726.23713333176988,
+            "y": 513.67181347207224
+          },
+          "nodeIndex": "Products",
+          "nodeLineageTag": "182f695b-f312-5dc0-86c9-5fa0b36b7284",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 420.82708210093563,
+            "y": 607.6192746701455
+          },
+          "nodeIndex": "Promotions",
+          "nodeLineageTag": "6da332de-c62e-5ed9-b86b-bbfff48ced5d",
+          "size": {
+            "height": 300,
+            "width": 234
+          },
+          "zIndex": 0
+        },
+        {
+          "location": {
+            "x": 2755.371625357915,
+            "y": 512.249447786504
+          },
+          "nodeIndex": "ScraperRuns",
+          "nodeLineageTag": "1a6c3e4d-9bab-5ed9-9d7f-97af076393dd",
+          "size": {
+            "height": 248,
+            "width": 234
+          },
+          "zIndex": 0
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 100,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

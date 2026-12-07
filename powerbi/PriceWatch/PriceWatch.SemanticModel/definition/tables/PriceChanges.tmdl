@@ -1,0 +1,113 @@
+table PriceChanges
+	lineageTag: 2cd19234-3e44-5d1a-84f4-743f14c4a064
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 18e51454-7394-5f5c-a57f-c6fcf40d876d
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 51907a5c-75a1-5bfc-89dc-c04d89bffdad
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column change_type
+		dataType: string
+		lineageTag: dce58514-a50a-573f-ab62-f0468d5a5663
+		summarizeBy: none
+		sourceColumn: change_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column change_label
+		dataType: string
+		lineageTag: 0a0740ae-aadf-51e5-ab89-d4de25514499
+		summarizeBy: none
+		sourceColumn: change_label
+		sortByColumn: change_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column change_order
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5c407223-5533-552b-bad6-9b68a401a391
+		summarizeBy: none
+		sourceColumn: change_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column from_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 695ed2d3-1208-5fb5-82e3-1c2b79aaa18c
+		summarizeBy: none
+		sourceColumn: from_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column to_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 14e8dbbb-f70a-5600-ab0b-fbeb35f27710
+		summarizeBy: none
+		sourceColumn: to_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column change_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: d218aae8-e9c0-5731-b12c-aba8c0594c85
+		summarizeBy: none
+		sourceColumn: change_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PriceChanges = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_price_changes",
+				            Query = [select = "*", order = "product_id,date,change_order", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"product_id", "date", "change_type", "change_label", "change_order", "from_price", "to_price", "change_pct"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"product_id", Int64.Type},
+				        {"date", type date},
+				        {"change_type", type text},
+				        {"change_label", type text},
+				        {"change_order", Int64.Type},
+				        {"from_price", type number},
+				        {"to_price", type number},
+				        {"change_pct", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

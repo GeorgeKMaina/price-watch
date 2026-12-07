@@ -1,0 +1,123 @@
+table MatchReview
+	lineageTag: 72b1138d-8650-59c0-894e-0a1dede1bce1
+
+	column retailer
+		dataType: string
+		lineageTag: 82bda6a4-6cba-518b-b206-67f9f79470b4
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer_code
+		dataType: string
+		lineageTag: eaac99b9-eccd-51e4-aab1-9849a56be501
+		summarizeBy: none
+		sourceColumn: retailer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: 411c9d45-41db-5d2e-93d1-82acb262cb46
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column uniform_name
+		dataType: string
+		lineageTag: 546a59af-f948-5945-b449-880b257e673f
+		summarizeBy: none
+		sourceColumn: uniform_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer_name
+		dataType: string
+		lineageTag: 58fed76f-d872-5627-9530-edf61e0eb9f4
+		summarizeBy: none
+		sourceColumn: retailer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column rank
+		dataType: int64
+		formatString: 0
+		lineageTag: fe49b120-541d-52f1-910a-12a288a9af54
+		summarizeBy: none
+		sourceColumn: rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_sku
+		dataType: string
+		lineageTag: 9dc418ab-af7e-545b-b8ef-8feff8a09de8
+		summarizeBy: none
+		sourceColumn: web_sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_name
+		dataType: string
+		lineageTag: 371d5185-a1f1-5582-97b2-2daafbe9fe1a
+		summarizeBy: none
+		sourceColumn: web_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_url
+		dataType: string
+		lineageTag: 82575347-016c-5ad8-b6ca-abfb6d941ee7
+		summarizeBy: none
+		sourceColumn: web_url
+
+		annotation SummarizationSetBy = Automatic
+
+	column score
+		dataType: double
+		formatString: 0.00
+		lineageTag: 23e002ec-7f24-513d-ad50-46ca642cb89b
+		summarizeBy: none
+		sourceColumn: score
+
+		annotation SummarizationSetBy = Automatic
+
+	partition MatchReview = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_match_review",
+				            Query = [select = "*", order = "retailer,retailer_code,rank", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"retailer", "retailer_code", "item_key", "uniform_name", "retailer_name", "rank", "web_sku", "web_name", "web_url", "score"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"retailer", type text},
+				        {"retailer_code", type text},
+				        {"item_key", type text},
+				        {"uniform_name", type text},
+				        {"retailer_name", type text},
+				        {"rank", Int64.Type},
+				        {"web_sku", type text},
+				        {"web_name", type text},
+				        {"web_url", type text},
+				        {"score", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

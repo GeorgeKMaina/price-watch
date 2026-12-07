@@ -1,0 +1,156 @@
+table Actions
+	lineageTag: c19a57df-96bc-55df-b06f-7663aa946828
+
+	column action_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c33fff45-f72e-51ac-b15f-e2e896e70b07
+		summarizeBy: none
+		sourceColumn: action_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3ec0f602-238a-5522-b682-4fcacc892333
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column action_type
+		dataType: string
+		lineageTag: 05ca6d7c-91fc-521d-8fd0-02797723e021
+		summarizeBy: none
+		sourceColumn: action_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer
+		dataType: string
+		lineageTag: a0c04cc2-4ebb-50b1-a693-0855f48cfefc
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: e9b002a4-3a75-58b3-8272-bcaaeba0c078
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: 20e66e27-e125-5d06-8ddd-1db30d22765e
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_name
+		dataType: string
+		lineageTag: 8463b9d1-7809-57e7-88ab-6e13b220169a
+		summarizeBy: none
+		sourceColumn: item_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier
+		dataType: string
+		lineageTag: 768b5300-bfce-52b7-81ea-6f96bd045cc2
+		summarizeBy: none
+		sourceColumn: supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column headline
+		dataType: string
+		lineageTag: 7eb2b215-4357-5123-a82d-280caab906a2
+		summarizeBy: none
+		sourceColumn: headline
+
+		annotation SummarizationSetBy = Automatic
+
+	column detail
+		dataType: string
+		lineageTag: eb33870c-3ef0-533f-b963-b3bce6ea2999
+		summarizeBy: none
+		sourceColumn: detail
+
+		annotation SummarizationSetBy = Automatic
+
+	column metric_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: f527af76-b59d-5a80-9c8f-f2aa8826116a
+		summarizeBy: none
+		sourceColumn: metric_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column since
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 795e671d-4957-55c7-b503-b38b131d8955
+		summarizeBy: none
+		sourceColumn: since
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column priority_label
+		dataType: string
+		lineageTag: e31eb394-8543-5d06-b7d7-9a2e9df00330
+		summarizeBy: none
+		sourceColumn: priority_label
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Actions = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_actions",
+				            Query = [select = "*", order = "priority,action_id", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"action_id", "priority", "action_type", "retailer", "category", "item_key", "item_name", "supplier", "headline", "detail", "metric_pct", "since", "priority_label"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"action_id", Int64.Type},
+				        {"priority", Int64.Type},
+				        {"action_type", type text},
+				        {"retailer", type text},
+				        {"category", type text},
+				        {"item_key", type text},
+				        {"item_name", type text},
+				        {"supplier", type text},
+				        {"headline", type text},
+				        {"detail", type text},
+				        {"metric_pct", type number},
+				        {"since", type date},
+				        {"priority_label", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

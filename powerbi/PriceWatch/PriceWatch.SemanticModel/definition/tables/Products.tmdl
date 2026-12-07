@@ -1,0 +1,229 @@
+table Products
+	lineageTag: 182f695b-f312-5dc0-86c9-5fa0b36b7284
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: f4f58856-6afa-54ad-ae09-acf3f422fb0c
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column competitor
+		dataType: string
+		lineageTag: b22b49f3-711e-566f-9c03-b93d7a82893a
+		summarizeBy: none
+		sourceColumn: competitor
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		lineageTag: 3ede4139-6515-5656-898c-f297437be90a
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 452793b9-0e96-55e4-a643-a17c7c3e10f5
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: 40d1b4e8-41f1-5410-99d6-55cacd9b7dff
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category
+		dataType: string
+		lineageTag: 3568fcc2-b474-519c-a482-de8677f42acb
+		summarizeBy: none
+		sourceColumn: site_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category_1
+		dataType: string
+		lineageTag: 0fe87a1f-b6f9-5518-8236-6f8c143bff58
+		summarizeBy: none
+		sourceColumn: site_category_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category_2
+		dataType: string
+		lineageTag: 75d875d1-2d82-560e-ad38-8ab8cf4d5b9d
+		summarizeBy: none
+		sourceColumn: site_category_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category_3
+		dataType: string
+		lineageTag: c775a718-ee51-57ca-9f8d-bae34abe573c
+		summarizeBy: none
+		sourceColumn: site_category_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_group
+		dataType: string
+		lineageTag: 67f7dfbc-0476-5867-8197-3a39a67b73fe
+		summarizeBy: none
+		sourceColumn: product_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column item
+		dataType: string
+		lineageTag: ee7a1a29-2e34-50d4-b4d8-74607f46690e
+		summarizeBy: none
+		sourceColumn: item
+
+		annotation SummarizationSetBy = Automatic
+
+	column key_item
+		dataType: string
+		lineageTag: 42442ee3-6e4d-53c1-b485-a40c909c67c0
+		summarizeBy: none
+		sourceColumn: key_item
+
+		annotation SummarizationSetBy = Automatic
+
+	column currency
+		dataType: string
+		lineageTag: 796763df-c605-54fd-8d98-18ed516c315a
+		summarizeBy: none
+		sourceColumn: currency
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: 9c9be095-2236-5e91-b97b-ca89b865d8e9
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_seen
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 51292725-7974-5a7e-af0f-c73ed5fc3d41
+		summarizeBy: none
+		sourceColumn: first_seen
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_seen
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: dba63c8f-783e-50ac-a477-f296c1b1b401
+		summarizeBy: none
+		sourceColumn: last_seen
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_tracked
+		dataType: int64
+		formatString: 0
+		lineageTag: d04a04ce-94f6-58ef-b4e8-6bd61070c4a1
+		summarizeBy: none
+		sourceColumn: days_tracked
+
+		annotation SummarizationSetBy = Automatic
+
+	column search_text
+		dataType: string
+		lineageTag: 58f0461f-03f4-5c31-9002-d79d588b6e03
+		summarizeBy: none
+		sourceColumn: search_text
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: 9dd78f50-aea6-5872-a3c1-8396218cb3b4
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column link_method
+		dataType: string
+		lineageTag: a85ba3c4-63b8-5e63-a40a-2a0edcf4a6d1
+		summarizeBy: none
+		sourceColumn: link_method
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer_code
+		dataType: string
+		lineageTag: 3e31861b-cda9-57ef-8027-0d0ef7977c60
+		summarizeBy: none
+		sourceColumn: retailer_code
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Products = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_products",
+				            Query = [select = "*", order = "product_id", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"product_id", "competitor", "sku", "name", "category", "site_category", "site_category_1", "site_category_2", "site_category_3", "product_group", "item", "key_item", "currency", "url", "first_seen", "last_seen", "days_tracked", "search_text", "item_key", "link_method", "retailer_code"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"product_id", Int64.Type},
+				        {"competitor", type text},
+				        {"sku", type text},
+				        {"name", type text},
+				        {"category", type text},
+				        {"site_category", type text},
+				        {"site_category_1", type text},
+				        {"site_category_2", type text},
+				        {"site_category_3", type text},
+				        {"product_group", type text},
+				        {"item", type text},
+				        {"key_item", type text},
+				        {"currency", type text},
+				        {"url", type text},
+				        {"first_seen", type date},
+				        {"last_seen", type date},
+				        {"days_tracked", Int64.Type},
+				        {"search_text", type text},
+				        {"item_key", type text},
+				        {"link_method", type text},
+				        {"retailer_code", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

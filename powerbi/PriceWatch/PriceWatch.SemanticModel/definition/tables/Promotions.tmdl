@@ -1,0 +1,215 @@
+table Promotions
+	lineageTag: 6da332de-c62e-5ed9-b86b-bbfff48ced5d
+
+	column promo_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 69ff7a11-85d0-5e5f-880b-60e42a621842
+		summarizeBy: none
+		sourceColumn: promo_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0072bef8-ed65-5aaa-8f64-4e7c07671325
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_no
+		dataType: int64
+		formatString: 0
+		lineageTag: 6e9f5e79-faf9-509d-8b6f-03574f116a06
+		summarizeBy: none
+		sourceColumn: promo_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fa126325-d823-5e35-84b2-ed7e66eac6b6
+		summarizeBy: none
+		sourceColumn: start_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column last_promo_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 14e56d6b-43d7-5e4c-924b-45bac5ca0bd6
+		summarizeBy: none
+		sourceColumn: last_promo_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column ended_on
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 7bdf1e6f-d26d-5a5a-a123-9a59a7a83bbc
+		summarizeBy: none
+		sourceColumn: ended_on
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_on_promo
+		dataType: int64
+		formatString: 0
+		lineageTag: a069d00e-4528-5420-886f-f19b03401f3f
+		summarizeBy: none
+		sourceColumn: days_on_promo
+
+		annotation SummarizationSetBy = Automatic
+
+	column ongoing
+		dataType: string
+		lineageTag: 8a06bef2-b6ac-5fd9-82ed-6834f889dd46
+		summarizeBy: none
+		sourceColumn: ongoing
+
+		annotation SummarizationSetBy = Automatic
+
+	column started_before_tracking
+		dataType: string
+		lineageTag: c7eebd4b-e09b-5f71-8ab7-2225e6b34728
+		summarizeBy: none
+		sourceColumn: started_before_tracking
+
+		annotation SummarizationSetBy = Automatic
+
+	column normal_price_at_start
+		dataType: double
+		formatString: #,0
+		lineageTag: 5fbaa374-6486-58c8-be17-380910a692e2
+		summarizeBy: none
+		sourceColumn: normal_price_at_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column lowest_promo_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 6e80e6ba-94cf-5584-8c4f-44366802b4b3
+		summarizeBy: none
+		sourceColumn: lowest_promo_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column avg_discount_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 96d9baf6-46bd-5243-8c5e-0ceb8b0368d6
+		summarizeBy: none
+		sourceColumn: avg_discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column max_discount_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 92b45d5b-a4e2-5a54-adc1-31df6e0f0df3
+		summarizeBy: none
+		sourceColumn: max_discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column days_since_previous_promo
+		dataType: int64
+		formatString: 0
+		lineageTag: 9e5410c7-5fda-526f-b2cb-3fc3453f9ece
+		summarizeBy: none
+		sourceColumn: days_since_previous_promo
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_period
+		dataType: string
+		lineageTag: e655cdac-a0a2-5924-b478-2f57a0e98c5e
+		summarizeBy: none
+		sourceColumn: promo_period
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_weekday
+		dataType: string
+		lineageTag: 1e5e90bb-b74f-5b4a-9814-7378e63cb8c2
+		summarizeBy: none
+		sourceColumn: start_weekday
+		sortByColumn: start_weekday_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_weekday_no
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ab26a36d-9d0e-5042-8144-dc74321ae773
+		summarizeBy: none
+		sourceColumn: start_weekday_no
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_band
+		dataType: string
+		lineageTag: 737d66e9-ff40-5945-b726-d4abad8e8141
+		summarizeBy: none
+		sourceColumn: discount_band
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Promotions = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_promotions",
+				            Query = [select = "*", order = "promo_id", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"promo_id", "product_id", "promo_no", "start_date", "last_promo_date", "ended_on", "days_on_promo", "ongoing", "started_before_tracking", "normal_price_at_start", "lowest_promo_price", "avg_discount_pct", "max_discount_pct", "days_since_previous_promo", "promo_period", "start_weekday", "start_weekday_no", "discount_band"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"promo_id", Int64.Type},
+				        {"product_id", Int64.Type},
+				        {"promo_no", Int64.Type},
+				        {"start_date", type date},
+				        {"last_promo_date", type date},
+				        {"ended_on", type date},
+				        {"days_on_promo", Int64.Type},
+				        {"ongoing", type text},
+				        {"started_before_tracking", type text},
+				        {"normal_price_at_start", type number},
+				        {"lowest_promo_price", type number},
+				        {"avg_discount_pct", type number},
+				        {"max_discount_pct", type number},
+				        {"days_since_previous_promo", Int64.Type},
+				        {"promo_period", type text},
+				        {"start_weekday", type text},
+				        {"start_weekday_no", Int64.Type},
+				        {"discount_band", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

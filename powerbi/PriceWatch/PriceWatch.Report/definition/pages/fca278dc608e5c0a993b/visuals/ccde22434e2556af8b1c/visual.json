@@ -1,0 +1,148 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "ccde22434e2556af8b1c",
+  "position": {
+    "x": 10,
+    "y": 110,
+    "z": 4000,
+    "width": 1260,
+    "height": 600,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScraperRuns"
+                    }
+                  },
+                  "Property": "started_at"
+                }
+              },
+              "queryRef": "ScraperRuns.started_at",
+              "nativeQueryRef": "started_at"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScraperRuns"
+                    }
+                  },
+                  "Property": "competitor"
+                }
+              },
+              "queryRef": "ScraperRuns.competitor",
+              "nativeQueryRef": "competitor"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScraperRuns"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "ScraperRuns.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScraperRuns"
+                    }
+                  },
+                  "Property": "items_seen"
+                }
+              },
+              "queryRef": "ScraperRuns.items_seen",
+              "nativeQueryRef": "items_seen"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScraperRuns"
+                    }
+                  },
+                  "Property": "items_changed"
+                }
+              },
+              "queryRef": "ScraperRuns.items_changed",
+              "nativeQueryRef": "items_changed"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ScraperRuns"
+                    }
+                  },
+                  "Property": "error"
+                }
+              },
+              "queryRef": "ScraperRuns.error",
+              "nativeQueryRef": "error"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ScraperRuns"
+                  }
+                },
+                "Property": "started_at"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Scraper runs'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

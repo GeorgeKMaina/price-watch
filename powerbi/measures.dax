@@ -1,27 +1,27 @@
 // =====================================================================
 // DAX for Competitor Price Watch
 // 1. Create the Date table:  Modeling > New table > paste the "Date" block.
-// 2. Create a measures table: Home > Enter data > name it "Measures" > Load.
-// 3. Select "Measures", then Modeling > New measure, once per block below.
+// 2. Create a measures table: Home > Enter data > name it "Metrics" (Power BI reserves "Measures") > Load.
+// 3. Select "Metrics", then Modeling > New measure, once per block below.
 //    Paste everything from "Name =" to the end of the block.
 // =====================================================================
 
 
 // ---------------------------- Date table -----------------------------
 // Modeling > New table. Afterwards: Table tools > Mark as date table > Date[Date]
-// Spans the whole history (first product seen -> today); DailyPrices only covers the last 35 days,
-// PriceChanges and Promotions go back to the start.
+// Spans the whole history: tracking started in November 2026, up to today. (A fixed start date
+// instead of MIN(...) of the data avoids Power BI's "circular dependency" error with relationships.)
 Date =
 ADDCOLUMNS (
-    CALENDAR ( MIN ( Products[first_seen] ), MAX ( MAX ( DailyPrices[date] ), MAX ( Products[last_seen] ) ) ),
+    CALENDAR ( DATE ( 2026, 11, 1 ), TODAY () ),
     "Year", YEAR ( [Date] ),
     "Month", FORMAT ( [Date], "mmm yyyy" ),
     "Month Sort", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
     "Week Start", [Date] - WEEKDAY ( [Date], 2 ) + 1,
     "Weekday", FORMAT ( [Date], "ddd" ),
     "Weekday No", WEEKDAY ( [Date], 2 ),
-    // 0 = the latest scraped day, 1 = the day before... (recalculated on every refresh)
-    "Days Ago", INT ( MAX ( DailyPrices[date] ) - [Date] ),
+    // 0 = today, 1 = yesterday... (recalculated on every refresh; refresh after the daily crawl)
+    "Days Ago", INT ( TODAY () - [Date] ),
     // matrix column header; set Sort by column = Days Ago so the newest day comes first
     "Day Label", FORMAT ( [Date], "ddd dd MMM" )
 )
@@ -235,6 +235,176 @@ RETURN
         "Normal " & FORMAT ( n, "#,0" )
             & IF ( NOT ISBLANK ( p ), " · Promo " & FORMAT ( p, "#,0" ) & " (−" & FORMAT ( DIVIDE ( n - p, n ), "0%" ) & ")" )
     )
+
+
+// ------------------ Item list (Item prices page: item rows x retailer columns) ------------------
+// Rows come from Items (your list from the retailers' files, one uniform name per product);
+// columns are Products[competitor]. Items with no website match at any retailer stay hidden.
+
+// Price paid at that retailer (blank in the row-total column)
+Retailer Price =
+IF ( ISINSCOPE ( Products[competitor] ), [Latest Price Paid] )
+
+Normal Price 7 Days Ago =
+VAR d = [Latest Date] - 7
+RETURN CALCULATE ( AVERAGE ( DailyPrices[normal_price] ), DailyPrices[date] = d )
+
+// Normal-price change over the last 7 days
+Normal Change 7d % =
+VAR n = [Latest Normal Price]
+VAR o = [Normal Price 7 Days Ago]
+RETURN IF ( NOT ISBLANK ( n ) && NOT ISBLANK ( o ), DIVIDE ( n - o, o ) )
+
+// e.g. "▲ 5.0%", "▼ 3.2%", "PROMO −15%", "▼ 2.0% PROMO −10%"
+Price Signal =
+VAR promo = [Promo Discount %]
+VAR ch = [Normal Change 7d %]
+RETURN
+    IF (
+        ISINSCOPE ( Products[competitor] ) && NOT ISBLANK ( [Latest Price Paid] ),
+        TRIM (
+            IF ( ch > 0, "▲ " & FORMAT ( ch, "0.0%" ) & " ", IF ( ch < 0, "▼ " & FORMAT ( -ch, "0.0%" ) & " " ) )
+                & IF ( NOT ISBLANK ( promo ), "PROMO −" & FORMAT ( promo, "0%" ) )
+        )
+    )
+
+// Retailer with the lowest price paid for the item (shown in the row-total column)
+Cheapest At =
+VAR t =
+    FILTER (
+        ADDCOLUMNS ( ALLSELECTED ( Products[competitor] ), "@p", [Latest Price Paid] ),
+        NOT ISBLANK ( [@p] )
+    )
+RETURN
+    IF (
+        NOT ISINSCOPE ( Products[competitor] ) && COUNTROWS ( t ) > 1,
+        CONCATENATEX ( TOPN ( 1, t, [@p], ASC ), Products[competitor], ", " )
+    )
+
+Items Followed =
+COUNTROWS ( Items ) + 0
+
+// Followed items found on at least one retailer's website
+Items Priced Online =
+DISTINCTCOUNTNOBLANK ( Products[item_key] ) + 0
+
+// File items still waiting for a website match (see the "Matching to check" page)
+Items To Check =
+COUNTROWS ( SUMMARIZE ( MatchReview, MatchReview[retailer], MatchReview[retailer_code] ) ) + 0
+
+Retailers Listing =
+DISTINCTCOUNT ( Products[competitor] ) + 0
+
+
+// --------------------- Decision pages (ItemPrices, Position, Actions) ---------------------
+// These tables are rebuilt in the database after every crawl (sql/insights.sql).
+
+Act Now =
+CALCULATE ( COUNTROWS ( Actions ), Actions[priority] = 1 ) + 0
+
+This Week =
+CALCULATE ( COUNTROWS ( Actions ), Actions[priority] = 2 ) + 0
+
+Retailer Gaps =
+CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] = "Price differs between retailers" ) + 0
+
+Rival Promos New =
+CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] = "Rival promo" ) + 0
+
+Our Price Moves =
+CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] IN { "Our price went up", "Our price went down" } ) + 0
+
+Rival Price Moves =
+CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] IN { "Rival price went up", "Rival price went down" } ) + 0
+
+// Price paid today at the retailer in the column
+Shelf Price =
+IF ( ISINSCOPE ( ItemPrices[retailer] ), MIN ( ItemPrices[price_paid] ) )
+
+// e.g. "▲6%", "PROMO −15%", "OUT OF STOCK"
+Shelf Signal =
+VAR ch = MIN ( ItemPrices[change_7d_pct] )
+VAR d = MIN ( ItemPrices[discount_pct] )
+VAR oos = CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_stock] = FALSE () )
+RETURN
+    IF (
+        ISINSCOPE ( ItemPrices[retailer] ) && NOT ISBLANK ( MIN ( ItemPrices[price_paid] ) ),
+        TRIM (
+            IF ( ch > 0, "▲" & FORMAT ( ch / 100, "0%" ) & " ", IF ( ch < 0, "▼" & FORMAT ( -ch / 100, "0%" ) & " " ) )
+                & IF ( NOT ISBLANK ( d ), "PROMO −" & FORMAT ( d / 100, "0%" ) & " " )
+                & IF ( oos > 0, "OUT OF STOCK" )
+        )
+    )
+
+// Normal price: dearest vs cheapest retailer for the item (row-total column)
+Gap Between Retailers % =
+VAR hi = CALCULATE ( MAX ( ItemPrices[normal_price] ), REMOVEFILTERS ( ItemPrices[retailer] ) )
+VAR lo = CALCULATE ( MIN ( ItemPrices[normal_price] ), REMOVEFILTERS ( ItemPrices[retailer] ) )
+VAR n = CALCULATE ( DISTINCTCOUNT ( ItemPrices[retailer] ), REMOVEFILTERS ( ItemPrices[retailer] ) )
+RETURN IF ( NOT ISINSCOPE ( ItemPrices[retailer] ) && ISINSCOPE ( Items[uniform_name] ) && n > 1, DIVIDE ( hi - lo, lo ) )
+
+// Cell colour: red = dearest retailer, green = cheapest, when they differ by 5% or more
+Shelf Price Colour =
+VAR p = MIN ( ItemPrices[normal_price] )
+VAR hi = CALCULATE ( MAX ( ItemPrices[normal_price] ), REMOVEFILTERS ( ItemPrices[retailer] ) )
+VAR lo = CALCULATE ( MIN ( ItemPrices[normal_price] ), REMOVEFILTERS ( ItemPrices[retailer] ) )
+RETURN
+    IF (
+        ISINSCOPE ( ItemPrices[retailer] ) && NOT ISBLANK ( p ) && hi > lo * 1.05,
+        SWITCH ( TRUE (), p = hi, "#F8D7D7", p = lo, "#D9EFD5" )
+    )
+
+Items Online =
+DISTINCTCOUNT ( ItemPrices[item_key] ) + 0
+
+Items At 2+ Retailers =
+COUNTROWS ( FILTER ( VALUES ( ItemPrices[item_key] ), CALCULATE ( DISTINCTCOUNT ( ItemPrices[retailer] ) ) > 1 ) ) + 0
+
+Items With Retailer Gap =
+COUNTROWS (
+    FILTER (
+        VALUES ( ItemPrices[item_key] ),
+        CALCULATE ( MAX ( ItemPrices[normal_price] ) ) > CALCULATE ( MIN ( ItemPrices[normal_price] ) ) * 1.05
+    )
+) + 0
+
+Listings On Promo Now =
+CALCULATE ( COUNTROWS ( ItemPrices ), NOT ISBLANK ( ItemPrices[promo_price] ) ) + 0
+
+Out Of Stock Listings =
+CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_stock] = FALSE () ) + 0
+
+Items Compared =
+DISTINCTCOUNT ( Position[item_key] ) + 0
+
+Items Above Typical Rival =
+CALCULATE ( DISTINCTCOUNT ( Position[item_key] ), Position[gap_vs_median_pct] > 0 ) + 0
+
+Items Below Typical Rival =
+CALCULATE ( DISTINCTCOUNT ( Position[item_key] ), Position[gap_vs_median_pct] < 0 ) + 0
+
+// + = we're dearer per kg / litre / piece than the typical (median) similar rival
+Avg Gap Vs Typical % =
+AVERAGE ( Position[gap_vs_median_pct] ) / 100
+
+Our Share On Promo % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( ItemPrices ), Items[ours] = "Ours", NOT ISBLANK ( ItemPrices[promo_price] ) ),
+    CALCULATE ( COUNTROWS ( ItemPrices ), Items[ours] = "Ours" )
+)
+
+// Rivals = listings in categories where we're listed at the same retailer
+Rival Share On Promo % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_our_groups] = TRUE (), NOT ISBLANK ( ItemPrices[promo_price] ) ),
+    CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_our_groups] = TRUE () )
+)
+
+Rival Listings On Promo =
+CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_our_groups] = TRUE (), NOT ISBLANK ( ItemPrices[promo_price] ) ) + 0
+
+Deepest Rival Discount % =
+CALCULATE ( MAX ( ItemPrices[discount_pct] ), ItemPrices[in_our_groups] = TRUE () ) / 100
 
 
 // ------------------------------ Promotions ------------------------------

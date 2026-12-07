@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import os
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timezone  # noqa: F401 (timezone used by _ts)
 from pathlib import Path
 
 import psycopg2
@@ -194,8 +194,56 @@ def save_items(conn, run_id: int, competitor: str, items: list[dict], ts: dateti
                 RETURNING 1
             """, saved_pages, page_size=1000, fetch=True)
             written += len(res)
+
+        _save_offers(cur, run_id, competitor, live_items.values(), pid, ts)
     conn.commit()
     return written
+
+
+def _ts(v):
+    """An ISO date / datetime string or datetime -> aware datetime (UTC), or None."""
+    if v in (None, ""):
+        return None
+    if isinstance(v, str):
+        try:
+            v = datetime.fromisoformat(v.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if v.tzinfo is None:
+        v = v.replace(tzinfo=timezone.utc)
+    return v.astimezone(timezone.utc).replace(microsecond=0)
+
+
+def _save_offers(cur, run_id: int, competitor: str, items, pid: dict, ts: datetime) -> None:
+    """Write an offers row when a product's offer details differ from its latest stored row.
+    A product that had an offer and now has none gets an all-empty row (= the offer ended).
+    Dates are compared by day, so "N days left" counting down doesn't create a row every day.
+    The planned start isn't compared: Naivas resets it to the time of its daily offer refresh, so
+    the real start of a promo comes from the price history (the day the promo price appeared)."""
+    cur.execute("""
+        SELECT DISTINCT ON (o.product_id) o.product_id, o.offer_label, o.offer_from, o.offer_to
+        FROM offers o JOIN products p ON p.id = o.product_id
+        WHERE p.competitor = %s
+        ORDER BY o.product_id, o.observed_at DESC, o.id DESC
+    """, (competitor,))
+    day = lambda d: d.date() if d else None
+    latest = {r[0]: (r[1], day(r[3])) for r in cur.fetchall()}
+    rows = []
+    for it in items:
+        if it.get("offer_unknown"):
+            continue                     # offer sections couldn't be read this run: leave as is
+        product_id = pid[it["sku"]]
+        f, t = _ts(it.get("offer_from")), _ts(it.get("offer_to"))
+        new = (it.get("offer_label"), day(t))
+        old = latest.get(product_id)
+        if old is None and new == (None, None):
+            continue                     # never had an offer
+        if old != new:
+            rows.append((product_id, run_id, ts, new[0], f if new != (None, None) else None, t))
+    if rows:
+        psycopg2.extras.execute_values(cur, """
+            INSERT INTO offers (product_id, run_id, observed_at, offer_label, offer_from, offer_to) VALUES %s
+        """, rows, page_size=1000)
 
 
 def relabel(conn, rules, apply_map) -> int:

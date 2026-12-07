@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "5836033e85bf5715845f",
+  "position": {
+    "x": 222,
+    "y": 124,
+    "z": 7000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Items At 2+ Retailers"
+                }
+              },
+              "queryRef": "Metrics.Items At 2+ Retailers",
+              "nativeQueryRef": "Items At 2+ Retailers",
+              "displayName": "Sold at 2+ retailers"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

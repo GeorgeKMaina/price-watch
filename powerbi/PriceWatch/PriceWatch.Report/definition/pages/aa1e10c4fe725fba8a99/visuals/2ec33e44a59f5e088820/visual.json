@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "2ec33e44a59f5e088820",
+  "position": {
+    "x": 434,
+    "y": 124,
+    "z": 8000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Items With Retailer Gap"
+                }
+              },
+              "queryRef": "Metrics.Items With Retailer Gap",
+              "nativeQueryRef": "Items With Retailer Gap",
+              "displayName": "Price differs 5%+"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

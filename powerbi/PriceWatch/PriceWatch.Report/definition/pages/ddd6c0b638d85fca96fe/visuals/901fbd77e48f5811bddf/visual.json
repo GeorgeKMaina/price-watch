@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "901fbd77e48f5811bddf",
+  "position": {
+    "x": 328,
+    "y": 124,
+    "z": 7000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Normal Price Drops"
+                }
+              },
+              "queryRef": "Metrics.Normal Price Drops",
+              "nativeQueryRef": "Normal Price Drops",
+              "displayName": "Normal price drops"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

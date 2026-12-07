@@ -45,6 +45,21 @@ CREATE TABLE IF NOT EXISTS prices (
 );
 CREATE INDEX IF NOT EXISTS idx_prices_product_time ON prices (product_id, observed_at);
 
+-- Offer details a website shows besides the price: the campaign or offer section the product is in,
+-- and the planned start / end of the offer. Like prices, a row is written only when something
+-- changes; a row with everything empty means the offer has ended.
+CREATE TABLE IF NOT EXISTS offers (
+    id               BIGSERIAL PRIMARY KEY,
+    product_id       BIGINT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    run_id           BIGINT REFERENCES runs(id) ON DELETE SET NULL,
+    observed_at      TIMESTAMPTZ NOT NULL,
+    offer_label      TEXT,              -- e.g. "Black Friday", "Weekly Offers", "Christmas Bundle"
+    offer_from       TIMESTAMPTZ,       -- start the site gives (Naivas: really its daily refresh time;
+                                        -- use the price history for when a promo actually started)
+    offer_to         TIMESTAMPTZ        -- planned end (Naivas dates, Foodplus "N days left")
+);
+CREATE INDEX IF NOT EXISTS idx_offers_product_time ON offers (product_id, observed_at);
+
 -- How many days the day-by-day view covers (Power BI's daily grid). Change it with:
 --   UPDATE report_settings SET daily_days = 60;
 CREATE TABLE IF NOT EXISTS report_settings (
@@ -191,13 +206,15 @@ ALTER TABLE match_review ENABLE ROW LEVEL SECURITY;
 -- readable with the read-only key, so Power BI can never change or see anything else.
 ALTER TABLE products ENABLE ROW LEVEL SECURITY;
 ALTER TABLE prices ENABLE ROW LEVEL SECURITY;
+ALTER TABLE offers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE runs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE report_settings ENABLE ROW LEVEL SECURITY;
 
 
 -- ================================ VIEWS FOR POWER BI ================================
 DROP VIEW IF EXISTS v_products, v_price_changes, v_promotions, v_scraper_runs, v_price_periods,
-                    v_items, v_match_review, v_item_prices, v_position, v_actions CASCADE;
+                    v_items, v_match_review, v_item_prices, v_position, v_actions,
+                    v_offers, v_offer_history, v_pack_offers CASCADE;
 -- (v_daily_prices is a stored table built from v_daily_prices_live; it is never dropped here,
 --  so Power BI keeps its data while the crawlers run. Older versions had it as a plain view.)
 DO $$
@@ -437,19 +454,74 @@ CREATE VIEW v_actions AS
 SELECT a.*, CASE a.priority WHEN 1 THEN '1 Act now' WHEN 2 THEN '2 This week' ELSE '3 Good to know' END AS priority_label
 FROM actions a;
 
+-- Offer details over time (campaign / offer section, planned dates), one row per change.
+CREATE VIEW v_offer_history AS
+SELECT p.competitor AS retailer, p.id AS product_id, p.name, p.site_category,
+       o.observed_at, o.offer_label, o.offer_from, o.offer_to,
+       (o.offer_label IS NULL AND o.offer_from IS NULL AND o.offer_to IS NULL) AS offer_ended
+FROM offers o JOIN products p ON p.id = o.product_id;
+
+-- Offers running now (latest offer row per product that is not an "ended" row).
+CREATE VIEW v_offers AS
+SELECT * FROM (
+    SELECT DISTINCT ON (o.product_id) p.competitor AS retailer, p.id AS product_id, p.name, p.site_category,
+           o.observed_at AS seen_since, o.offer_label, o.offer_from, o.offer_to,
+           (o.offer_to AT TIME ZONE 'Africa/Nairobi')::date - (now() AT TIME ZONE 'Africa/Nairobi')::date AS days_left
+    FROM offers o JOIN products p ON p.id = o.product_id
+    WHERE p.last_seen > now() - interval '3 days'
+    ORDER BY o.product_id, o.observed_at DESC, o.id DESC
+) x
+WHERE offer_label IS NOT NULL OR offer_from IS NOT NULL OR offer_to IS NOT NULL;
+
+-- Offers built into the product itself, read from its name: "3+1 FREE", "+50% Extra",
+-- "1Kg+400G Banded", "Shampoo + Conditioner", "Save 140". first_seen / last_seen = when the
+-- pack appeared on and left the site.
+CREATE VIEW v_pack_offers AS
+WITH t AS (
+    SELECT p.id AS product_id, p.competitor AS retailer, p.name, p.site_category, p.first_seen, p.last_seen,
+           upper(p.name) AS n
+    FROM products p
+    WHERE p.competitor NOT LIKE '%(old)%'
+), c AS (
+    SELECT t.*,
+        CASE
+            WHEN n ~ '\m[1-9]\s*\+\s*[1-9]\s*FREE\M' OR n ~ '\mBUY\s*\d+\M.*\mGET\s*\d+'
+              OR (n ~ '\m[1-9]\s*\+\s*[1-9]\M' AND n !~ '(GAS|ELECTRIC|COOKER|BURNER|FRYER|HOB|PLATE|\(\d+\s*L\))')
+                THEN 'Buy X get Y free'
+            WHEN n ~ '\d+\s*(%|PRCNT|PERCENT)\s*(EXTRA|FREE|MORE)' OR n ~ '\mEXTRA\s*\d+\s*(%|PRCNT)'
+              OR ((n ~ '\d\s*(G|GM|GMS|KG)\s*\+\s*\d+\s*(G|GM|GMS|KG)\M' OR n ~ '\d\s*(ML|L|LTR)\s*\+\s*\d+\s*(ML|L|LTR)\M')
+                  AND n !~ '(H/COLOR|HAIR COLOU?R|DEVELOPER)')   -- hair colour kits: cream + developer, not a bonus
+              OR n ~ '\m(BANDED|BONUS\s+PACK)\M'
+                THEN 'Extra free'
+            WHEN n ~ '\+\s*FREE\M' OR n ~ '\mWITH\s+FREE\M'
+              OR n ~ '\mFREE\s+(MUG|BOWL|SPOON|CUP|GIFT|BAG|BOTTLE|GLASS|TOWEL|PEN|TUMBLER|SPATULA)S?\M'
+                THEN 'Free gift'
+            WHEN n ~ '\mSAVE\s*(KSH|KES)?\s*\d+'
+                THEN 'Save amount'
+            WHEN n ~ '\m(COMBO|BUNDLE|TWIN\s*PACK|DUO\s*PACK|MULTI\s*PACK|MULTIPACK|VPA)\M'
+              OR (n ~ '\d\s*(G|GM|KG|ML|L|LTR)\s*\+\s*[A-Z]' AND n !~ '(H/COLOR|HAIR COLOU?R|DEVELOPER)')
+                THEN 'Bundle'
+        END AS pack_offer_type
+    FROM t
+)
+SELECT product_id, retailer, name, site_category, pack_offer_type, first_seen, last_seen,
+       (last_seen > now() - interval '3 days') AS listed_now
+FROM c WHERE pack_offer_type IS NOT NULL;
+
 -- Read-only access for Power BI through Supabase's API (the "anon" key): reporting views only.
 DO $$
 BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') THEN
         -- Supabase grants its API roles access to new tables by default: take that away from the raw
         -- tables, so the public key can read the reporting views and nothing else.
-        REVOKE ALL ON products, prices, runs, report_settings, v_daily_prices_live,
+        REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
                       items, retailer_items, product_links, match_review, item_prices_now, price_position, actions FROM anon;
         GRANT SELECT ON v_products, v_daily_prices, v_price_periods, v_price_changes, v_promotions, v_scraper_runs,
-                        v_items, v_match_review, v_item_prices, v_position, v_actions TO anon;
+                        v_items, v_match_review, v_item_prices, v_position, v_actions,
+                        v_offers, v_offer_history, v_pack_offers TO anon;
     END IF;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
-        REVOKE ALL ON products, prices, runs, report_settings, v_daily_prices_live,
+        REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
                       items, retailer_items, product_links, match_review, item_prices_now, price_position, actions FROM authenticated;
     END IF;
 END $$;

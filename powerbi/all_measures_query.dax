@@ -1,0 +1,256 @@
+// ================================================================================
+// Competitor Price Watch: ALL MEASURES IN ONE GO (Power BI Desktop > DAX query view)
+// 1. Make sure the tables are loaded, the Date table exists, and a table named Metrics exists
+//    (see powerbi/SETUP.md).
+// 2. DAX query view (left bar) > paste this whole script > click 'Update model with changes'
+//    (the link that appears above DEFINE). All measures are added to the Metrics table.
+// 3. Optional: click Run to check it works: it shows Products Tracked and Latest Date.
+// ================================================================================
+DEFINE
+    MEASURE 'Metrics'[Latest Date] =
+    MAX ( DailyPrices[date] )
+
+    MEASURE 'Metrics'[Latest Normal Price] =
+    VAR d = [Latest Date]
+    RETURN CALCULATE ( AVERAGE ( DailyPrices[normal_price] ), DailyPrices[date] = d )
+
+    MEASURE 'Metrics'[Latest Promo Price] =
+    VAR d = [Latest Date]
+    RETURN CALCULATE ( AVERAGE ( DailyPrices[promo_price] ), DailyPrices[date] = d )
+
+    MEASURE 'Metrics'[Latest Price Paid] =
+    COALESCE ( [Latest Promo Price], [Latest Normal Price] )
+
+    MEASURE 'Metrics'[Promo Discount %] =
+    IF (
+        NOT ISBLANK ( [Latest Promo Price] ),
+        DIVIDE ( [Latest Normal Price] - [Latest Promo Price], [Latest Normal Price] )
+    )
+
+    MEASURE 'Metrics'[Normal Price Change % (period)] =
+    VAR firstDay = MIN ( DailyPrices[date] )
+    VAR firstPrice = CALCULATE ( AVERAGE ( DailyPrices[normal_price] ), DailyPrices[date] = firstDay )
+    RETURN DIVIDE ( [Latest Normal Price] - firstPrice, firstPrice )
+
+    MEASURE 'Metrics'[Normal Price Increases] =
+    CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "increase" ) + 0
+
+    MEASURE 'Metrics'[Normal Price Drops] =
+    CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "decrease" ) + 0
+
+    MEASURE 'Metrics'[Promos Started] =
+    CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_start" ) + 0
+
+    MEASURE 'Metrics'[Promos Ended] =
+    CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_end" ) + 0
+
+    MEASURE 'Metrics'[Promo Price Changes] =
+    CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_change" ) + 0
+
+    MEASURE 'Metrics'[All Price Changes] =
+    COUNTROWS ( PriceChanges ) + 0
+
+    MEASURE 'Metrics'[Products On Promo Now] =
+    VAR d = [Latest Date]
+    RETURN
+        CALCULATE (
+            DISTINCTCOUNT ( DailyPrices[product_id] ),
+            DailyPrices[date] = d,
+            DailyPrices[on_promo] = 1
+        ) + 0
+
+    MEASURE 'Metrics'[Products Tracked] =
+    DISTINCTCOUNT ( Products[product_id] )
+
+    MEASURE 'Metrics'[Cheapest In Group] =
+    VAR grp = SELECTEDVALUE ( Products[product_group] )
+    VAR ids =
+        CALCULATETABLE (
+            VALUES ( Products[product_id] ),
+            REMOVEFILTERS ( Products ),
+            Products[product_group] = grp
+        )
+    RETURN
+        IF (
+            NOT ISBLANK ( grp ),
+            MINX (
+                ids,
+                VAR id = Products[product_id]
+                RETURN CALCULATE ( [Latest Price Paid], REMOVEFILTERS ( Products ), Products[product_id] = id )
+            )
+        )
+
+    MEASURE 'Metrics'[Vs Cheapest %] =
+    DIVIDE ( [Latest Price Paid] - [Cheapest In Group], [Cheapest In Group] )
+
+    MEASURE 'Metrics'[Cheapest Competitor] =
+    VAR grp = SELECTEDVALUE ( Products[product_group] )
+    VAR byComp =
+        ADDCOLUMNS (
+            CALCULATETABLE ( VALUES ( Products[competitor] ), REMOVEFILTERS ( Products ), Products[product_group] = grp ),
+            "@price",
+                VAR c = Products[competitor]
+                RETURN CALCULATE ( [Latest Price Paid], REMOVEFILTERS ( Products ), Products[product_group] = grp, Products[competitor] = c )
+        )
+    RETURN
+        IF ( NOT ISBLANK ( grp ), MAXX ( TOPN ( 1, FILTER ( byComp, NOT ISBLANK ( [@price] ) ), [@price], ASC ), Products[competitor] ) )
+
+    MEASURE 'Metrics'[Normal Price On Date] =
+    VAR d = MAX ( 'Date'[Date] )
+    RETURN
+        AVERAGEX (
+            VALUES ( Products[product_id] ),
+            CALCULATE ( MAX ( PricePeriods[normal_price] ), PricePeriods[valid_from] <= d, PricePeriods[valid_to] >= d )
+        )
+
+    MEASURE 'Metrics'[Promo Price On Date] =
+    VAR d = MAX ( 'Date'[Date] )
+    RETURN
+        AVERAGEX (
+            VALUES ( Products[product_id] ),
+            CALCULATE ( MAX ( PricePeriods[promo_price] ), PricePeriods[valid_from] <= d, PricePeriods[valid_to] >= d )
+        )
+
+    MEASURE 'Metrics'[Price Paid On Date] =
+    VAR d = MAX ( 'Date'[Date] )
+    RETURN
+        AVERAGEX (
+            VALUES ( Products[product_id] ),
+            CALCULATE ( MAX ( PricePeriods[effective_price] ), PricePeriods[valid_from] <= d, PricePeriods[valid_to] >= d )
+        )
+
+    MEASURE 'Metrics'[Drop Marker] =
+    IF ( [Normal Price Drops] > 0, [Latest Normal Price] )
+
+    MEASURE 'Metrics'[Increase Marker] =
+    IF ( [Normal Price Increases] > 0, [Latest Normal Price] )
+
+    MEASURE 'Metrics'[Promo Start Marker] =
+    IF ( [Promos Started] > 0, [Latest Promo Price] )
+
+    MEASURE 'Metrics'[Daily Price] =
+    IF ( ISINSCOPE ( Products[competitor] ), [Latest Price Paid] )
+
+    MEASURE 'Metrics'[Daily Change Direction] =
+    IF (
+        ISINSCOPE ( Products[competitor] ),
+        SWITCH ( TRUE (), [Normal Price Increases] > 0, 1, [Normal Price Drops] > 0, -1, 0 )
+    )
+
+    MEASURE 'Metrics'[Daily Cell Colour] =
+    VAR onPromo = CALCULATE ( MAX ( DailyPrices[on_promo] ) )
+    RETURN
+        IF (
+            ISINSCOPE ( Products[competitor] ) && ISINSCOPE ( 'Date'[Day Label] ),
+            SWITCH ( TRUE (),
+                [Promos Started] > 0, "#C9C1F2",
+                onPromo = 1, "#E6E1FA",
+                BLANK ()
+            )
+        )
+
+    MEASURE 'Metrics'[Cheapest Retailer Price Today] =
+    CALCULATE (
+        MINX ( VALUES ( Products[competitor] ), [Latest Price Paid] ),
+        ALLSELECTED ( Products[competitor] )   // respects the competitor slicer
+    )
+
+    MEASURE 'Metrics'[Daily Font Colour] =
+    IF (
+        ISINSCOPE ( Products[competitor] ) && NOT ISBLANK ( [Latest Price Paid] )
+            && [Latest Price Paid] = [Cheapest Retailer Price Today],
+        "#006300"
+    )
+
+    MEASURE 'Metrics'[Changes In View] =
+    [Normal Price Increases] + [Normal Price Drops] + [Promos Started]
+
+    MEASURE 'Metrics'[Daily Price Detail] =
+    VAR n = [Latest Normal Price]
+    VAR p = [Latest Promo Price]
+    RETURN
+        IF (
+            ISINSCOPE ( Products[competitor] ) && NOT ISBLANK ( n ),
+            "Normal " & FORMAT ( n, "#,0" )
+                & IF ( NOT ISBLANK ( p ), " · Promo " & FORMAT ( p, "#,0" ) & " (−" & FORMAT ( DIVIDE ( n - p, n ), "0%" ) & ")" )
+        )
+
+    MEASURE 'Metrics'[Times On Promo] =
+    COUNTROWS ( Promotions ) + 0
+
+    MEASURE 'Metrics'[Promos Seen Starting] =
+    CALCULATE ( COUNTROWS ( Promotions ), Promotions[started_before_tracking] = "No" ) + 0
+
+    MEASURE 'Metrics'[Promo Days] =
+    SUM ( Promotions[days_on_promo] ) + 0
+
+    MEASURE 'Metrics'[Avg Promo Length (days)] =
+    CALCULATE (
+        AVERAGE ( Promotions[days_on_promo] ),
+        Promotions[started_before_tracking] = "No",
+        Promotions[ongoing] = "No"
+    )
+
+    MEASURE 'Metrics'[Avg Promo Discount %] =
+    AVERAGE ( Promotions[avg_discount_pct] ) / 100
+
+    MEASURE 'Metrics'[Deepest Discount %] =
+    MAX ( Promotions[max_discount_pct] ) / 100
+
+    MEASURE 'Metrics'[Last Promo Start] =
+    MAX ( Promotions[start_date] )
+
+    MEASURE 'Metrics'[Avg Days Between Promos] =
+    AVERAGE ( Promotions[days_since_previous_promo] )
+
+    MEASURE 'Metrics'[Promos Running Now] =
+    CALCULATE ( COUNTROWS ( Promotions ), Promotions[ongoing] = "Yes", REMOVEFILTERS ( 'Date' ) ) + 0
+
+    MEASURE 'Metrics'[Days Since Last Promo] =
+    VAR lastPromoDay = CALCULATE ( MAX ( Promotions[last_promo_date] ), REMOVEFILTERS ( 'Date' ) )
+    VAR today = CALCULATE ( MAX ( DailyPrices[date] ), REMOVEFILTERS ( 'Date' ) )
+    RETURN
+        IF (
+            [Promos Running Now] > 0, 0,
+            IF ( NOT ISBLANK ( lastPromoDay ), DATEDIFF ( lastPromoDay, today, DAY ) )
+        )
+
+    MEASURE 'Metrics'[Share On Promo %] =
+    DIVIDE ( SUM ( DailyPrices[on_promo] ), COUNTROWS ( DailyPrices ) )
+
+    MEASURE 'Metrics'[Avg Increase %] =
+    CALCULATE ( AVERAGE ( PriceChanges[change_pct] ), PriceChanges[change_type] = "increase" ) / 100
+
+    MEASURE 'Metrics'[Avg Drop %] =
+    CALCULATE ( AVERAGE ( PriceChanges[change_pct] ), PriceChanges[change_type] = "decrease" ) / 100
+
+    MEASURE 'Metrics'[Avg Normal Price Change % (period)] =
+    AVERAGEX ( VALUES ( Products[product_id] ), [Normal Price Change % (period)] )
+
+    MEASURE 'Metrics'[Price Moves Per Product] =
+    DIVIDE ( [Normal Price Increases] + [Normal Price Drops], [Products Tracked] )
+
+    MEASURE 'Metrics'[Out Of Stock %] =
+    DIVIDE ( CALCULATE ( COUNTROWS ( DailyPrices ), DailyPrices[in_stock] = 0 ), COUNTROWS ( DailyPrices ) )
+
+    MEASURE 'Metrics'[New Listings] =
+    VAR d1 = MIN ( 'Date'[Date] )
+    VAR d2 = MAX ( 'Date'[Date] )
+    RETURN COUNTROWS ( FILTER ( Products, Products[first_seen] >= d1 && Products[first_seen] <= d2 ) ) + 0
+
+    MEASURE 'Metrics'[Failed Runs] =
+    CALCULATE ( COUNTROWS ( ScraperRuns ), ScraperRuns[status] IN { "failed", "partial" } ) + 0
+
+    MEASURE 'Metrics'[Products Seen Last Run] =
+    VAR lastRun = MAX ( ScraperRuns[started_at] )
+    RETURN CALCULATE ( SUM ( ScraperRuns[items_seen] ), ScraperRuns[started_at] = lastRun )
+
+    MEASURE 'Metrics'[Delisted Products] =
+    VAR today = CALCULATE ( MAX ( Products[last_seen] ), ALL ( Products ) )
+    RETURN COUNTROWS ( FILTER ( Products, Products[last_seen] < today - 3 ) ) + 0
+
+    MEASURE 'Metrics'[Last Run] =
+    MAX ( ScraperRuns[started_at] )
+
+EVALUATE
+    { ( [Products Tracked], [Latest Date] ) }

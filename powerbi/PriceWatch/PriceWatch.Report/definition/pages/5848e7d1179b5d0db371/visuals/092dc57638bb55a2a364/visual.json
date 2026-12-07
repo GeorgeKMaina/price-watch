@@ -1,0 +1,151 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "092dc57638bb55a2a364",
+  "position": {
+    "x": 10,
+    "y": 372,
+    "z": 7000,
+    "width": 1260,
+    "height": 140,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "competitor"
+                }
+              },
+              "queryRef": "Products.competitor",
+              "nativeQueryRef": "competitor",
+              "displayName": "Retailer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "retailer_code"
+                }
+              },
+              "queryRef": "Products.retailer_code",
+              "nativeQueryRef": "retailer_code",
+              "displayName": "Their code"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "Products.name",
+              "nativeQueryRef": "name",
+              "displayName": "Name on website"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Latest Normal Price"
+                }
+              },
+              "queryRef": "Metrics.Latest Normal Price",
+              "nativeQueryRef": "Latest Normal Price",
+              "displayName": "Normal price"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Latest Promo Price"
+                }
+              },
+              "queryRef": "Metrics.Latest Promo Price",
+              "nativeQueryRef": "Latest Promo Price",
+              "displayName": "Promo price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "link_method"
+                }
+              },
+              "queryRef": "Products.link_method",
+              "nativeQueryRef": "link_method",
+              "displayName": "Matched by"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "url"
+                }
+              },
+              "queryRef": "Products.url",
+              "nativeQueryRef": "url",
+              "displayName": "Link"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Where it is listed'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

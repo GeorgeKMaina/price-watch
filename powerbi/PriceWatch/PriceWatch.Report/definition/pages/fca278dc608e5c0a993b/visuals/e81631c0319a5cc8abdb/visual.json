@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "e81631c0319a5cc8abdb",
+  "position": {
+    "x": 270,
+    "y": 10,
+    "z": 2000,
+    "width": 250,
+    "height": 90,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Delisted Products"
+                }
+              },
+              "queryRef": "Metrics.Delisted Products",
+              "nativeQueryRef": "Delisted Products",
+              "displayName": "Delisted products"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

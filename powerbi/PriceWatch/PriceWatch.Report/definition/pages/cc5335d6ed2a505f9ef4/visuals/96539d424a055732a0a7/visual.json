@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "96539d424a055732a0a7",
+  "position": {
+    "x": 646,
+    "y": 124,
+    "z": 8000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Items Below Typical Rival"
+                }
+              },
+              "queryRef": "Metrics.Items Below Typical Rival",
+              "nativeQueryRef": "Items Below Typical Rival",
+              "displayName": "Cheaper than typical rival"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

@@ -67,6 +67,11 @@ def normalize(raw: dict) -> dict:
         "scraped_at": raw.get("scraped_at"),               # only set by importers of hand-saved pages
         "retailer_code": raw.get("retailer_code") or None, # retailer's own item code, when the site shows it
         "barcode": raw.get("barcode") or None,
+        # offer details shown besides the price (campaign / offer section, planned dates), if any
+        "offer_label": (" ".join(str(raw["offer_label"]).split()) or None) if raw.get("offer_label") else None,
+        "offer_from": raw.get("offer_from") or None,
+        "offer_to": raw.get("offer_to") or None,
+        "offer_unknown": bool(raw.get("offer_unknown")),   # offer sections couldn't be read this run
     }
 
 

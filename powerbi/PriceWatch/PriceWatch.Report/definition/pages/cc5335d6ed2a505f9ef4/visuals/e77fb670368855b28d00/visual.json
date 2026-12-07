@@ -1,0 +1,244 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "e77fb670368855b28d00",
+  "position": {
+    "x": 420,
+    "y": 216,
+    "z": 11000,
+    "width": 850,
+    "height": 494,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "uniform_name"
+                }
+              },
+              "queryRef": "Items.uniform_name",
+              "nativeQueryRef": "uniform_name",
+              "displayName": "Our item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "retailer"
+                }
+              },
+              "queryRef": "Position.retailer",
+              "nativeQueryRef": "retailer",
+              "displayName": "Retailer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "our_price"
+                }
+              },
+              "queryRef": "Position.our_price",
+              "nativeQueryRef": "our_price",
+              "displayName": "Our price"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "our_per_unit"
+                }
+              },
+              "queryRef": "Position.our_per_unit",
+              "nativeQueryRef": "our_per_unit",
+              "displayName": "Ours per unit"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "unit_label"
+                }
+              },
+              "queryRef": "Position.unit_label",
+              "nativeQueryRef": "unit_label",
+              "displayName": "Unit"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "rival_median_per_unit"
+                }
+              },
+              "queryRef": "Position.rival_median_per_unit",
+              "nativeQueryRef": "rival_median_per_unit",
+              "displayName": "Typical rival"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "gap_vs_median_pct"
+                }
+              },
+              "queryRef": "Position.gap_vs_median_pct",
+              "nativeQueryRef": "gap_vs_median_pct",
+              "displayName": "Gap vs typical %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "rival_name"
+                }
+              },
+              "queryRef": "Position.rival_name",
+              "nativeQueryRef": "rival_name",
+              "displayName": "Cheapest rival"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "rival_supplier"
+                }
+              },
+              "queryRef": "Position.rival_supplier",
+              "nativeQueryRef": "rival_supplier",
+              "displayName": "Their supplier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "rival_per_unit"
+                }
+              },
+              "queryRef": "Position.rival_per_unit",
+              "nativeQueryRef": "rival_per_unit",
+              "displayName": "Cheapest per unit"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "cheaper_rivals"
+                }
+              },
+              "queryRef": "Position.cheaper_rivals",
+              "nativeQueryRef": "cheaper_rivals",
+              "displayName": "Rivals cheaper"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Position"
+                    }
+                  },
+                  "Property": "rivals"
+                }
+              },
+              "queryRef": "Position.rivals",
+              "nativeQueryRef": "rivals",
+              "displayName": "Rivals"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Position"
+                  }
+                },
+                "Property": "gap_vs_median_pct"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Each of our items vs similar rivals'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

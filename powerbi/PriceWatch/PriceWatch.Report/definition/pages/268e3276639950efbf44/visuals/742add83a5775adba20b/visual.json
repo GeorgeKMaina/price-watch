@@ -1,0 +1,237 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "742add83a5775adba20b",
+  "position": {
+    "x": 420,
+    "y": 216,
+    "z": 11000,
+    "width": 850,
+    "height": 494,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "retailer"
+                }
+              },
+              "queryRef": "ItemPrices.retailer",
+              "nativeQueryRef": "retailer",
+              "displayName": "Retailer"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "supplier_group"
+                }
+              },
+              "queryRef": "Items.supplier_group",
+              "nativeQueryRef": "supplier_group",
+              "displayName": "Supplier"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Items"
+                    }
+                  },
+                  "Property": "uniform_name"
+                }
+              },
+              "queryRef": "Items.uniform_name",
+              "nativeQueryRef": "uniform_name",
+              "displayName": "Item"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "compare_group"
+                }
+              },
+              "queryRef": "ItemPrices.compare_group",
+              "nativeQueryRef": "compare_group",
+              "displayName": "Category"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "normal_price"
+                }
+              },
+              "queryRef": "ItemPrices.normal_price",
+              "nativeQueryRef": "normal_price",
+              "displayName": "Normal"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "promo_price"
+                }
+              },
+              "queryRef": "ItemPrices.promo_price",
+              "nativeQueryRef": "promo_price",
+              "displayName": "Promo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "discount_pct"
+                }
+              },
+              "queryRef": "ItemPrices.discount_pct",
+              "nativeQueryRef": "discount_pct",
+              "displayName": "Discount %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "scope"
+                }
+              },
+              "queryRef": "ItemPrices.scope",
+              "nativeQueryRef": "scope",
+              "displayName": "Ours / rival"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "ItemPrices"
+                  }
+                },
+                "Property": "discount_pct"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Promos running today (ours and rivals in our categories)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "02582b1ba8235f8890e0",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "ItemPrices"
+              }
+            },
+            "Property": "discount_pct"
+          }
+        },
+        "type": "Advanced",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "ItemPrices",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "Comparison": {
+                  "ComparisonKind": 1,
+                  "Left": {
+                    "Column": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Source": "t"
+                        }
+                      },
+                      "Property": "discount_pct"
+                    }
+                  },
+                  "Right": {
+                    "Literal": {
+                      "Value": "0D"
+                    }
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

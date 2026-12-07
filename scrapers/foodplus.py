@@ -7,6 +7,9 @@ Each price sits in a tag with data-price-type ("finalPrice" or "oldPrice") and a
 data-price-amount, so no text parsing is needed:
     normal_price = oldPrice if present, else finalPrice
     promo_price  = finalPrice when an oldPrice is present, else None
+Offers: the card says how long the offer has left ("18 days left" -> offer_to), and the
+"Flash Offers", "Weekly Offers" and "Special Offers" sections say which offer it is part of
+(-> offer_label).
 
 Pages come from config/targets.csv (competitor = Foodplus):
     page_type = category  ->  a listing such as .../small-appliances/kettles.html (all pages are followed)
@@ -49,6 +52,55 @@ def _prices(box) -> tuple[float | None, float | None]:
 
 
 BASE = "https://foodplus.co.ke"
+
+# Offer sections: which products Foodplus currently features under each one (read at the start of
+# a run). A product's card also says how long its offer has left ("18 days left").
+OFFER_SECTIONS = [  # (label, url); a product in several sections keeps the first label here
+    ("Flash Offers", BASE + "/special-offers/flash-offers.html"),
+    ("Weekly Offers", BASE + "/special-offers/weekly-offers.html"),
+    ("Special Offers", BASE + "/offers"),
+]
+_DAYS_LEFT = re.compile(r"(\d+)\s+days?\s+left", re.I)
+_sections: dict | None = {}     # sku -> label; None = the sections couldn't be read this run
+
+
+def _offer_sections() -> dict | None:
+    found: dict = {}
+    try:
+        for label, url in OFFER_SECTIONS:
+            seen: set = set()
+            for page in range(1, MAX_PAGES + 1):
+                soup = BeautifulSoup(get(_with_params(url, p=page)).text, "html.parser")
+                new = 0
+                for card in soup.select("li.product-item"):
+                    form = card.select_one("[data-product-sku]")
+                    if not form or form["data-product-sku"] in seen:
+                        continue
+                    seen.add(form["data-product-sku"])
+                    found.setdefault(form["data-product-sku"], label)
+                    new += 1
+                time.sleep(PAUSE_SECONDS)
+                if new == 0 or not soup.select_one(".pages-item-next, a.next"):
+                    break
+            print(f"    offer section {label}: {len(seen)} products", flush=True)
+    except Exception as e:  # noqa: BLE001 - prices still get collected; offers marked unknown
+        print(f"    note: couldn't read Foodplus offer sections ({e}); offer details skipped this run")
+        return None
+    return found
+
+
+def _offer(card, sku: str) -> dict:
+    if _sections is None:
+        return {"offer_unknown": True}
+    m = _DAYS_LEFT.search(card.get_text(" ", strip=True)) if card is not None else None
+    end = None
+    if m:
+        from datetime import datetime, timedelta, timezone
+        nairobi = timezone(timedelta(hours=3))
+        end = (datetime.now(nairobi).date() + timedelta(days=int(m.group(1)))).isoformat()
+    return {"offer_label": _sections.get(sku), "offer_to": end}
+
+
 _CAT_URL = re.compile(r"^https://foodplus\.co\.ke/([a-z0-9-]+(?:/[a-z0-9-]+)*)\.html$")
 
 
@@ -94,6 +146,7 @@ def scrape_category(url: str, category: str | None, site_category: str | None = 
             new += 1
             normal, promo = _prices(card.select_one(".price-box"))
             yield {
+                **_offer(card, sku),
                 "sku": sku,
                 "name": link.get_text(" ", strip=True),
                 "normal_price": normal,
@@ -119,6 +172,7 @@ def scrape_product(url: str, category: str | None):
     normal, promo = _prices(main.select_one(".price-box"))
     stock = main.select_one(".stock")
     yield {
+        "offer_unknown": True,   # single product pages: offer sections not checked
         "sku": sku.get_text(strip=True) if sku else url.rstrip("/").split("/")[-1],
         "name": name.get_text(" ", strip=True) if name else None,
         "normal_price": normal,
@@ -131,6 +185,8 @@ def scrape_product(url: str, category: str | None):
 
 
 def scrape(targets):
+    global _sections
+    _sections = _offer_sections()
     for t in targets:
         if t["page_type"] == "all":
             yield from crawl_all(COMPETITOR, discover_categories(), scrape_category, t["category"])

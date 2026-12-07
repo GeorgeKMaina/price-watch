@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b6114c23ef9a52e9aed2",
+  "position": {
+    "x": 328,
+    "y": 124,
+    "z": 7000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Promos Running Now"
+                }
+              },
+              "queryRef": "Metrics.Promos Running Now",
+              "nativeQueryRef": "Promos Running Now",
+              "displayName": "Running now"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

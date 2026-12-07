@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "abd7de7fec2f59e392ea",
+  "position": {
+    "x": 328,
+    "y": 124,
+    "z": 7000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Rival Share On Promo %"
+                }
+              },
+              "queryRef": "Metrics.Rival Share On Promo %",
+              "nativeQueryRef": "Rival Share On Promo %",
+              "displayName": "Rival listings on promo"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

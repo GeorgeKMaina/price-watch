@@ -1,0 +1,203 @@
+table ItemPrices
+	lineageTag: a8bccdab-0275-5a17-b0ae-b33a2b03360a
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: 11bc9580-aad4-57e7-98f5-596c6abef665
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer
+		dataType: string
+		lineageTag: 2c2c780a-d3f5-5e7b-b81e-b2ae5d4339b1
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1c45d474-ec7e-55eb-a0a6-c6bf0c41d140
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column web_name
+		dataType: string
+		lineageTag: 4fb77648-0cf0-5dae-9f7d-17605bcf080e
+		summarizeBy: none
+		sourceColumn: web_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: 16f8c833-f289-5da6-9d5f-d52dca93ffee
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	column normal_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 8cfb4206-21af-52b5-8726-b672b9bacb31
+		summarizeBy: none
+		sourceColumn: normal_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_price
+		dataType: double
+		formatString: #,0
+		lineageTag: e7894056-b059-5f1d-8218-8248d44dc2b6
+		summarizeBy: none
+		sourceColumn: promo_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_paid
+		dataType: double
+		formatString: #,0
+		lineageTag: 3cdacaa9-619d-59ad-ac44-321fbfbf8e46
+		summarizeBy: none
+		sourceColumn: price_paid
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: 0
+		lineageTag: 74dbd098-b3e4-59f7-b834-8b5f162f4849
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_stock
+		dataType: boolean
+		lineageTag: d056b67c-19ca-595a-811f-bad772cb1173
+		summarizeBy: none
+		sourceColumn: in_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column normal_7d_ago
+		dataType: double
+		formatString: #,0
+		lineageTag: 5b2678bc-329f-5c90-bb0a-eeac1bd03b54
+		summarizeBy: none
+		sourceColumn: normal_7d_ago
+
+		annotation SummarizationSetBy = Automatic
+
+	column change_7d_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 75b3a190-3497-52f0-82fc-f2b1c8f4c0a2
+		summarizeBy: none
+		sourceColumn: change_7d_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column per_unit
+		dataType: double
+		formatString: #,0
+		lineageTag: 10c459a3-5b4e-5a56-80bc-29c0ae72d581
+		summarizeBy: none
+		sourceColumn: per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_label
+		dataType: string
+		lineageTag: 045334b3-47ae-5336-95c8-d5490a0f94f8
+		summarizeBy: none
+		sourceColumn: unit_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column compare_group
+		dataType: string
+		lineageTag: 6b1ff3f9-c375-58e4-a19c-6115740eb42b
+		summarizeBy: none
+		sourceColumn: compare_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column ours
+		dataType: boolean
+		isHidden
+		lineageTag: 68bfa991-89db-50ae-9da0-ee36f16a7c4d
+		summarizeBy: none
+		sourceColumn: ours
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_our_groups
+		dataType: boolean
+		lineageTag: 2b71bc3e-c30d-53aa-83f4-91ea20668f8c
+		summarizeBy: none
+		sourceColumn: in_our_groups
+
+		annotation SummarizationSetBy = Automatic
+
+	column scope
+		dataType: string
+		lineageTag: 912bf5ea-428a-5788-9cc7-1844de7c9805
+		summarizeBy: none
+		sourceColumn: scope
+
+		annotation SummarizationSetBy = Automatic
+
+	partition ItemPrices = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_item_prices",
+				            Query = [select = "*", order = "item_key,retailer", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"item_key", "retailer", "product_id", "web_name", "url", "normal_price", "promo_price", "price_paid", "discount_pct", "in_stock", "normal_7d_ago", "change_7d_pct", "per_unit", "unit_label", "compare_group", "ours", "in_our_groups", "scope"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"item_key", type text},
+				        {"retailer", type text},
+				        {"product_id", Int64.Type},
+				        {"web_name", type text},
+				        {"url", type text},
+				        {"normal_price", type number},
+				        {"promo_price", type number},
+				        {"price_paid", type number},
+				        {"discount_pct", type number},
+				        {"in_stock", type logical},
+				        {"normal_7d_ago", type number},
+				        {"change_7d_pct", type number},
+				        {"per_unit", type number},
+				        {"unit_label", type text},
+				        {"compare_group", type text},
+				        {"ours", type logical},
+				        {"in_our_groups", type logical},
+				        {"scope", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

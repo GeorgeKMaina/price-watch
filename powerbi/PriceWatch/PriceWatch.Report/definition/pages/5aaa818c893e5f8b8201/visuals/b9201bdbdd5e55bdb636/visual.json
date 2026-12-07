@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b9201bdbdd5e55bdb636",
+  "position": {
+    "x": 858,
+    "y": 124,
+    "z": 10000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Our Price Moves"
+                }
+              },
+              "queryRef": "Metrics.Our Price Moves",
+              "nativeQueryRef": "Our Price Moves",
+              "displayName": "Our price changed"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

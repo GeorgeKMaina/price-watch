@@ -14,6 +14,8 @@ Each product comes with:
                     sales files)                                          -> retailer_code
     product_number  barcode                                               -> barcode
     price / special_price (+ special_price_from / _to)                   -> normal / promo price
+                    (and the promo's planned dates                        -> offer_from / offer_to)
+    product_tag     campaign tag, e.g. "Black Friday", "Online Exclusive" -> offer_label
     category (+ ancestors)                                                -> site_category
 
 config/targets.csv: use page_type "all" for Naivas (single category / product rows are ignored
@@ -95,11 +97,17 @@ def _in_stock(p: dict):
 
 
 def _row(p: dict, category):
+    promo = _promo(p)
     return {
+        # offer details: the campaign tag Naivas shows on the product ("Black Friday", "Online
+        # Exclusive") and the promo's planned start and end dates
+        "offer_label": (str(p["product_tag"]).strip() or None) if p.get("product_tag") else None,
+        "offer_from": p.get("special_price_from") if promo is not None else None,
+        "offer_to": p.get("special_price_to") if promo is not None else None,
         "sku": str(p.get("product_id") or p.get("id")),
         "name": p.get("name"),
         "normal_price": p.get("price"),
-        "promo_price": _promo(p),
+        "promo_price": promo,
         "currency": "KES",
         "in_stock": _in_stock(p),
         "url": f"{SITE}/{p['url_key']}" if p.get("url_key") else None,

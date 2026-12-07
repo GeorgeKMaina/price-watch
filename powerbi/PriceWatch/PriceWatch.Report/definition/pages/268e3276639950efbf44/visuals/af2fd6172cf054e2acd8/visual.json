@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "af2fd6172cf054e2acd8",
+  "position": {
+    "x": 964,
+    "y": 124,
+    "z": 9000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Deepest Rival Discount %"
+                }
+              },
+              "queryRef": "Metrics.Deepest Rival Discount %",
+              "nativeQueryRef": "Deepest Rival Discount %",
+              "displayName": "Deepest rival discount"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

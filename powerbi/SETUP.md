@@ -70,8 +70,8 @@ In **Model view**, create these relationships (all single direction, one-to-many
 Then:
 1. **Modeling → New table**: paste the `Date` block from `measures.dax`. Select the new table, then
    **Table tools → Mark as date table → Date**. Set `Month` to sort by `Month Sort`, and `Weekday` by `Weekday No`.
-2. **Home → Enter data**: create an empty table named `Measures`, then **Load**.
-3. Select `Measures`, then **Modeling → New measure** for each block in `measures.dax`.
+2. **Home → Enter data**: create an empty table named `Metrics` (Power BI reserves the name "Measures"), then **Load**.
+3. Select `Metrics`, then **Modeling → New measure** for each block in `measures.dax`.
 4. Formatting:
    - Every measure ending in `%`: Percentage.
    - Price measures and markers: Whole number with thousands separator.

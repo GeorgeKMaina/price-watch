@@ -1,0 +1,115 @@
+table PricePeriods
+	lineageTag: e4af381a-0bcf-5fa6-b914-ac6e84cb65f4
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 019251e2-135b-5490-ad13-74ea9041e30d
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column valid_from
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: c6cd8a19-5375-50a7-94ad-b35a6f25e1c4
+		summarizeBy: none
+		sourceColumn: valid_from
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column valid_to
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 6b01db31-775d-5e6b-91ad-e2821d42ce20
+		summarizeBy: none
+		sourceColumn: valid_to
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column normal_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 7c449bc0-d8b9-5dd2-b8e1-bbc6ce9fb331
+		summarizeBy: none
+		sourceColumn: normal_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 874f826c-3eb4-52f8-b474-621507558c6e
+		summarizeBy: none
+		sourceColumn: promo_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column effective_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 7dd4c60e-7e06-522e-b098-1550d195168f
+		summarizeBy: none
+		sourceColumn: effective_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_promo
+		dataType: int64
+		formatString: 0
+		lineageTag: d490fc32-8b6d-525d-ac6d-1a34b8c62045
+		summarizeBy: none
+		sourceColumn: on_promo
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_stock
+		dataType: int64
+		formatString: 0
+		lineageTag: 30c8c1b5-c8ad-5d3d-a6f6-a036a768d8bb
+		summarizeBy: none
+		sourceColumn: in_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PricePeriods = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_price_periods",
+				            Query = [select = "*", order = "product_id,valid_from", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"product_id", "valid_from", "valid_to", "normal_price", "promo_price", "effective_price", "on_promo", "in_stock"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"product_id", Int64.Type},
+				        {"valid_from", type date},
+				        {"valid_to", type date},
+				        {"normal_price", type number},
+				        {"promo_price", type number},
+				        {"effective_price", type number},
+				        {"on_promo", Int64.Type},
+				        {"in_stock", Int64.Type}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

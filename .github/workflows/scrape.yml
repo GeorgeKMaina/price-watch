@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false         # one site failing doesn't cancel the others
       matrix:
-        scraper: [foodplus, naivas]
+        scraper: [foodplus, naivas]   # quickmart runs from an office PC (run_quickmart.bat): it blocks GitHub's servers
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

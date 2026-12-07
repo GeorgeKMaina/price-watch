@@ -1,0 +1,186 @@
+table Items
+	lineageTag: ac6a43da-4b83-5f8c-97de-5718a5b25364
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: d7a9ccba-54a8-53ab-ab85-4bb4ee1a3f28
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column barcode
+		dataType: string
+		lineageTag: 4dbcba81-39dd-599e-bdac-cad812645113
+		summarizeBy: none
+		sourceColumn: barcode
+
+		annotation SummarizationSetBy = Automatic
+
+	column uniform_name
+		dataType: string
+		lineageTag: 80f70a36-20ff-5e91-b910-a4a6f4f8ae36
+		summarizeBy: none
+		sourceColumn: uniform_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: b16b03f6-e6c7-580b-8d10-3111c04a0db6
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier
+		dataType: string
+		lineageTag: 48044dfe-dcbe-5e87-aa2d-c0a47cac7fba
+		summarizeBy: none
+		sourceColumn: supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column all_suppliers
+		dataType: string
+		lineageTag: bed4e43a-5ea1-5562-a61c-feb6e4e12fe0
+		summarizeBy: none
+		sourceColumn: all_suppliers
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_1
+		dataType: string
+		lineageTag: 6edcd4ee-2b8b-5720-84da-fa647fbe3563
+		summarizeBy: none
+		sourceColumn: category_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_2
+		dataType: string
+		lineageTag: 96bbd6eb-897c-5605-8a22-62e590a0ecb0
+		summarizeBy: none
+		sourceColumn: category_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_3
+		dataType: string
+		lineageTag: 5bfe19a1-1851-592f-a91e-1c35b00fc2c2
+		summarizeBy: none
+		sourceColumn: category_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailers_in_files
+		dataType: string
+		lineageTag: faaddb93-09df-561e-9be2-c00d27867d00
+		summarizeBy: none
+		sourceColumn: retailers_in_files
+
+		annotation SummarizationSetBy = Automatic
+
+	column followed
+		dataType: string
+		lineageTag: 9f197516-cd96-551e-814f-8befb895e845
+		summarizeBy: none
+		sourceColumn: followed
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailers_linked
+		dataType: int64
+		formatString: 0
+		lineageTag: 0e4444cd-a3e5-501c-ae0d-caa3b94b6c6d
+		summarizeBy: none
+		sourceColumn: retailers_linked
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier_group
+		dataType: string
+		lineageTag: 52478b07-40c4-560a-b6dc-2273a9848a6d
+		summarizeBy: none
+		sourceColumn: supplier_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column ours
+		dataType: string
+		lineageTag: 7d9c1871-12d8-5d6d-bf83-536b4b82536c
+		summarizeBy: none
+		sourceColumn: ours
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_size
+		dataType: double
+		formatString: #,0.##
+		lineageTag: b7d47c5b-d9d1-5df2-8728-90bd5d900f9e
+		summarizeBy: none
+		sourceColumn: pack_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_unit
+		dataType: string
+		lineageTag: a73f205a-1b8b-5774-a15a-9d70be66dbc5
+		summarizeBy: none
+		sourceColumn: pack_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column compare_group
+		dataType: string
+		lineageTag: 8f831c90-825a-5e27-b8d1-3a2359ea0537
+		summarizeBy: none
+		sourceColumn: compare_group
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Items = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_items",
+				            Query = [select = "*", order = "item_key", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"item_key", "barcode", "uniform_name", "brand", "supplier", "all_suppliers", "category_1", "category_2", "category_3", "retailers_in_files", "followed", "retailers_linked", "supplier_group", "ours", "pack_size", "pack_unit", "compare_group"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"item_key", type text},
+				        {"barcode", type text},
+				        {"uniform_name", type text},
+				        {"brand", type text},
+				        {"supplier", type text},
+				        {"all_suppliers", type text},
+				        {"category_1", type text},
+				        {"category_2", type text},
+				        {"category_3", type text},
+				        {"retailers_in_files", type text},
+				        {"followed", type text},
+				        {"retailers_linked", Int64.Type},
+				        {"supplier_group", type text},
+				        {"ours", type text},
+				        {"pack_size", type number},
+				        {"pack_unit", type text},
+				        {"compare_group", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+

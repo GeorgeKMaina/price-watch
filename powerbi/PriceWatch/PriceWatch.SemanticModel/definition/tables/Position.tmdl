@@ -1,0 +1,185 @@
+table Position
+	lineageTag: 4f4f97fd-bfd5-5f61-9c09-3aab25621b88
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: ebe39f4d-6794-58d0-9f29-4c5b62ce2fd7
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer
+		dataType: string
+		lineageTag: 1c9ee5f3-bfbe-53d6-8e7c-7f4986b0cd5e
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column compare_group
+		dataType: string
+		lineageTag: d44eb004-60aa-50f6-b716-22949aaced5f
+		summarizeBy: none
+		sourceColumn: compare_group
+
+		annotation SummarizationSetBy = Automatic
+
+	column our_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 81f9457c-d25b-5c34-a7d3-e0c34fe75bbc
+		summarizeBy: none
+		sourceColumn: our_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column our_per_unit
+		dataType: double
+		formatString: #,0
+		lineageTag: f12dd896-07dc-529f-9e06-c176fc72d111
+		summarizeBy: none
+		sourceColumn: our_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_label
+		dataType: string
+		lineageTag: 130e236d-5332-552b-b80d-cb7b6d121221
+		summarizeBy: none
+		sourceColumn: unit_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column rival_item_key
+		dataType: string
+		isHidden
+		lineageTag: 40cbe6a8-d170-5c7a-9755-fa5d950e9e72
+		summarizeBy: none
+		sourceColumn: rival_item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column rival_name
+		dataType: string
+		lineageTag: f2f09379-15be-5360-82b1-78cab036da2b
+		summarizeBy: none
+		sourceColumn: rival_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column rival_supplier
+		dataType: string
+		lineageTag: 1948a298-aec2-58a3-af54-457ebad83b9d
+		summarizeBy: none
+		sourceColumn: rival_supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column rival_price
+		dataType: double
+		formatString: #,0
+		lineageTag: ac4b436b-7a99-5948-ac1d-5598a0a46c3c
+		summarizeBy: none
+		sourceColumn: rival_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column rival_per_unit
+		dataType: double
+		formatString: #,0
+		lineageTag: b8fee1f4-271c-5798-b4f4-d8689e196159
+		summarizeBy: none
+		sourceColumn: rival_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column gap_pct
+		dataType: double
+		formatString: 0
+		lineageTag: f8de0c5f-f70d-5c2d-960d-0c1e05e25b4b
+		summarizeBy: none
+		sourceColumn: gap_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column rivals
+		dataType: int64
+		formatString: 0
+		lineageTag: a3c7ba4e-3786-5c07-8e95-6d2549d8a1e4
+		summarizeBy: none
+		sourceColumn: rivals
+
+		annotation SummarizationSetBy = Automatic
+
+	column cheaper_rivals
+		dataType: int64
+		formatString: 0
+		lineageTag: 78ff7db0-c158-5dc0-adbd-fd7f98c41af6
+		summarizeBy: none
+		sourceColumn: cheaper_rivals
+
+		annotation SummarizationSetBy = Automatic
+
+	column rival_median_per_unit
+		dataType: double
+		formatString: #,0
+		lineageTag: f7169b9c-8461-5dce-834b-4cf85d8026ac
+		summarizeBy: none
+		sourceColumn: rival_median_per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column gap_vs_median_pct
+		dataType: double
+		formatString: 0
+		lineageTag: c06a82df-9613-5427-a39c-f0822a8ca4e3
+		summarizeBy: none
+		sourceColumn: gap_vs_median_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Position = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_position",
+				            Query = [select = "*", order = "item_key,retailer", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"item_key", "retailer", "compare_group", "our_price", "our_per_unit", "unit_label", "rival_item_key", "rival_name", "rival_supplier", "rival_price", "rival_per_unit", "gap_pct", "rivals", "cheaper_rivals", "rival_median_per_unit", "gap_vs_median_pct"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"item_key", type text},
+				        {"retailer", type text},
+				        {"compare_group", type text},
+				        {"our_price", type number},
+				        {"our_per_unit", type number},
+				        {"unit_label", type text},
+				        {"rival_item_key", type text},
+				        {"rival_name", type text},
+				        {"rival_supplier", type text},
+				        {"rival_price", type number},
+				        {"rival_per_unit", type number},
+				        {"gap_pct", type number},
+				        {"rivals", Int64.Type},
+				        {"cheaper_rivals", Int64.Type},
+				        {"rival_median_per_unit", type number},
+				        {"gap_vs_median_pct", type number}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table
+
