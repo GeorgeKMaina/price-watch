@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "ff760896f5c859e49592",
+  "position": {
+    "x": 858,
+    "y": 124,
+    "z": 10000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Promo Days 90d"
+                }
+              },
+              "queryRef": "Metrics.Shelf Promo Days 90d",
+              "nativeQueryRef": "Shelf Promo Days 90d",
+              "displayName": "Days on promo (90 days)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

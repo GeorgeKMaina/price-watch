@@ -1,38 +1,18 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "46011944142b51f5b359",
   "position": {
     "x": 10,
     "y": 216,
     "z": 12000,
-    "height": 494,
     "width": 1260,
+    "height": 494,
     "tabOrder": 12000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "ItemPrices"
-                    }
-                  },
-                  "Property": "retailer"
-                }
-              },
-              "queryRef": "ItemPrices.retailer",
-              "nativeQueryRef": "retailer",
-              "active": true,
-              "displayName": "Retailer"
-            }
-          ]
-        },
         "Rows": {
           "projections": [
             {
@@ -48,8 +28,26 @@
               },
               "queryRef": "Items.uniform_name",
               "nativeQueryRef": "uniform_name",
-              "active": true,
               "displayName": "Item"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "ItemPrices"
+                    }
+                  },
+                  "Property": "retailer"
+                }
+              },
+              "queryRef": "ItemPrices.retailer",
+              "nativeQueryRef": "retailer",
+              "displayName": "Retailer"
             }
           ]
         },
@@ -122,6 +120,7 @@
         "isDefaultSort": true
       }
     },
+    "drillFilterOtherVisuals": true,
     "objects": {
       "values": [
         {
@@ -177,7 +176,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "9973391b2d7a519cba30",
+  "position": {
+    "x": 646,
+    "y": 124,
+    "z": 9000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Times On Promo"
+                }
+              },
+              "queryRef": "Metrics.Times On Promo",
+              "nativeQueryRef": "Times On Promo",
+              "displayName": "Times on promo (tracked)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

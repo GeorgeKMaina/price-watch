@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "eeccb2b5910d5f0db232",
+  "position": {
+    "x": 484,
+    "y": 124,
+    "z": 9000,
+    "width": 150,
+    "height": 84,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Our Products"
+                }
+              },
+              "queryRef": "Metrics.Shelf Our Products",
+              "nativeQueryRef": "Shelf Our Products",
+              "displayName": "Ours on shelf"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

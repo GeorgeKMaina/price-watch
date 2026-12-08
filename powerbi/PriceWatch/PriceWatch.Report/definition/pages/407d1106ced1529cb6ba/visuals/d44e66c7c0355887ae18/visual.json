@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "d44e66c7c0355887ae18",
+  "position": {
+    "x": 420,
+    "y": 464,
+    "z": 14000,
+    "width": 850,
+    "height": 246,
+    "tabOrder": 14000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "start_date"
+                }
+              },
+              "queryRef": "Promotions.start_date",
+              "nativeQueryRef": "start_date",
+              "displayName": "Started"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "ended_on"
+                }
+              },
+              "queryRef": "Promotions.ended_on",
+              "nativeQueryRef": "ended_on",
+              "displayName": "Ended"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "Products.name",
+              "nativeQueryRef": "name",
+              "displayName": "Product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "days_on_promo"
+                }
+              },
+              "queryRef": "Promotions.days_on_promo",
+              "nativeQueryRef": "days_on_promo",
+              "displayName": "Days"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "max_discount_pct"
+                }
+              },
+              "queryRef": "Promotions.max_discount_pct",
+              "nativeQueryRef": "max_discount_pct",
+              "displayName": "Max discount %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "offer_label"
+                }
+              },
+              "queryRef": "Promotions.offer_label",
+              "nativeQueryRef": "offer_label",
+              "displayName": "Offer / campaign"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Promotions"
+                    }
+                  },
+                  "Property": "started_before_tracking"
+                }
+              },
+              "queryRef": "Promotions.started_before_tracking",
+              "nativeQueryRef": "started_before_tracking",
+              "displayName": "Started before tracking"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Promotions"
+                  }
+                },
+                "Property": "start_date"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Every promo episode (newest first)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

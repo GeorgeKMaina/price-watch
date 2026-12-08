@@ -1,0 +1,105 @@
+table PackOffers
+	lineageTag: ef9bff9b-0348-54ec-916e-d0309da1a6b6
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 945dbd44-e969-555e-83a2-2e01cac59e93
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer
+		dataType: string
+		lineageTag: d2208932-4258-51de-8c4f-63c27e0d379c
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: c7dc46b4-c090-535c-b107-c4a4d65cd804
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category
+		dataType: string
+		lineageTag: 2fea3e4b-ed57-501e-9dec-86c92a384699
+		summarizeBy: none
+		sourceColumn: site_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_offer_type
+		dataType: string
+		lineageTag: 40c6561d-9d1e-558b-a9df-1d7a1c5fb2fd
+		summarizeBy: none
+		sourceColumn: pack_offer_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_seen
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 4578adcc-2b69-5f29-991e-798a562f2ab4
+		summarizeBy: none
+		sourceColumn: first_seen
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_seen
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 6e29bc22-4818-559e-9eb1-5eb77c311790
+		summarizeBy: none
+		sourceColumn: last_seen
+
+		annotation SummarizationSetBy = Automatic
+
+	column listed_now
+		dataType: boolean
+		lineageTag: c152aa3c-c1ce-5969-b225-7d9693c6dc29
+		summarizeBy: none
+		sourceColumn: listed_now
+
+		annotation SummarizationSetBy = Automatic
+
+	partition PackOffers = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_pack_offers",
+				            Query = [select = "*", order = "product_id", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"product_id", "retailer", "name", "site_category", "pack_offer_type", "first_seen", "last_seen", "listed_now"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"product_id", Int64.Type},
+				        {"retailer", type text},
+				        {"name", type text},
+				        {"site_category", type text},
+				        {"pack_offer_type", type text},
+				        {"first_seen", type datetimezone},
+				        {"last_seen", type datetimezone},
+				        {"listed_now", type logical}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

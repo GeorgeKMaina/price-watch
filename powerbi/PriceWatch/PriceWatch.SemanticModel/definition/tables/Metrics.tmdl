@@ -1,7 +1,8 @@
 table Metrics
 	lineageTag: 58189013-4949-5b0e-b43c-7122bddeccad
 
-	measure 'Latest Date' = MAX ( DailyPrices[date] )
+	measure 'Latest Date' =
+			MAX ( DailyPrices[date] )
 		formatString: dd mmm yyyy
 		lineageTag: ae3f1404-6d4b-5ebc-910d-35eeead74f77
 
@@ -17,7 +18,8 @@ table Metrics
 		formatString: #,0
 		lineageTag: c9a43242-2c9f-5147-806a-10d0bf0111e5
 
-	measure 'Latest Price Paid' = COALESCE ( [Latest Promo Price], [Latest Normal Price] )
+	measure 'Latest Price Paid' =
+			COALESCE ( [Latest Promo Price], [Latest Normal Price] )
 		formatString: #,0
 		lineageTag: 50630703-98ef-5c39-8c79-68d30364aec5
 
@@ -36,27 +38,33 @@ table Metrics
 		formatString: 0.0%
 		lineageTag: 5a358139-bbd5-5909-a7d3-818899cb52e9
 
-	measure 'Normal Price Increases' = CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "increase" ) + 0
+	measure 'Normal Price Increases' =
+			CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "increase" ) + 0
 		formatString: #,0
 		lineageTag: 5d62fe07-6e62-5528-9e11-c6cebe3ccd7a
 
-	measure 'Normal Price Drops' = CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "decrease" ) + 0
+	measure 'Normal Price Drops' =
+			CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "decrease" ) + 0
 		formatString: #,0
 		lineageTag: 1bb25ea0-0a89-5547-a58e-2b23bd115445
 
-	measure 'Promos Started' = CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_start" ) + 0
+	measure 'Promos Started' =
+			CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_start" ) + 0
 		formatString: #,0
 		lineageTag: 71cfbbcc-6236-5179-a2e3-cab8ffaac951
 
-	measure 'Promos Ended' = CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_end" ) + 0
+	measure 'Promos Ended' =
+			CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_end" ) + 0
 		formatString: #,0
 		lineageTag: 685ff476-4d6f-51ec-ace0-9fdda362d7f6
 
-	measure 'Promo Price Changes' = CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_change" ) + 0
+	measure 'Promo Price Changes' =
+			CALCULATE ( COUNTROWS ( PriceChanges ), PriceChanges[change_type] = "promo_change" ) + 0
 		formatString: #,0
 		lineageTag: a6677f2d-b250-5cb0-990c-566e78457481
 
-	measure 'All Price Changes' = COUNTROWS ( PriceChanges ) + 0
+	measure 'All Price Changes' =
+			COUNTROWS ( PriceChanges ) + 0
 		formatString: #,0
 		lineageTag: 2d091eeb-a633-56e1-a0e8-c0433b560bfc
 
@@ -71,7 +79,8 @@ table Metrics
 		formatString: #,0
 		lineageTag: 2eee1be4-626c-5087-aa1d-5c6e664816c9
 
-	measure 'Products Tracked' = DISTINCTCOUNT ( Products[product_id] )
+	measure 'Products Tracked' =
+			DISTINCTCOUNT ( Products[product_id] )
 		formatString: #,0
 		lineageTag: 6c6eb1f5-8b5a-50ca-b41c-56bd854a1d7b
 
@@ -95,7 +104,8 @@ table Metrics
 		formatString: #,0
 		lineageTag: 7efa2832-e5e6-5e89-a494-d042da99ae02
 
-	measure 'Vs Cheapest %' = DIVIDE ( [Latest Price Paid] - [Cheapest In Group], [Cheapest In Group] )
+	measure 'Vs Cheapest %' =
+			DIVIDE ( [Latest Price Paid] - [Cheapest In Group], [Cheapest In Group] )
 		formatString: 0.0%
 		lineageTag: 72952c58-e900-5fb8-a527-07b60a1cdb24
 
@@ -142,19 +152,23 @@ table Metrics
 		formatString: #,0
 		lineageTag: daf6b64a-268f-519b-96fe-8cc68e8cf986
 
-	measure 'Drop Marker' = IF ( [Normal Price Drops] > 0, [Latest Normal Price] )
+	measure 'Drop Marker' =
+			IF ( [Normal Price Drops] > 0, [Latest Normal Price] )
 		formatString: #,0
 		lineageTag: 2d2c8462-2109-52fd-9eda-a7affcb6f0e2
 
-	measure 'Increase Marker' = IF ( [Normal Price Increases] > 0, [Latest Normal Price] )
+	measure 'Increase Marker' =
+			IF ( [Normal Price Increases] > 0, [Latest Normal Price] )
 		formatString: #,0
 		lineageTag: d6f353aa-9bf5-5b79-87b3-590cce4af6e5
 
-	measure 'Promo Start Marker' = IF ( [Promos Started] > 0, [Latest Promo Price] )
+	measure 'Promo Start Marker' =
+			IF ( [Promos Started] > 0, [Latest Promo Price] )
 		formatString: #,0
 		lineageTag: c523d0bf-ed97-5853-9c48-1d70f577615a
 
-	measure 'Daily Price' = IF ( ISINSCOPE ( Products[competitor] ), [Latest Price Paid] )
+	measure 'Daily Price' =
+			IF ( ISINSCOPE ( Products[competitor] ), [Latest Price Paid] )
 		formatString: #,0
 		lineageTag: 878f7381-4255-5c6a-a32d-ee0aa9055679
 
@@ -194,7 +208,8 @@ table Metrics
 			)
 		lineageTag: a2a7d33f-8201-5846-8074-eefd2ea297fe
 
-	measure 'Changes In View' = [Normal Price Increases] + [Normal Price Drops] + [Promos Started]
+	measure 'Changes In View' =
+			[Normal Price Increases] + [Normal Price Drops] + [Promos Started]
 		formatString: #,0
 		lineageTag: 588223f1-35f8-5fa4-91e3-8fe459ef57a1
 
@@ -209,7 +224,8 @@ table Metrics
 			    )
 		lineageTag: 9972524a-5ebf-5956-93c2-54ca787a9ecf
 
-	measure 'Retailer Price' = IF ( ISINSCOPE ( Products[competitor] ), [Latest Price Paid] )
+	measure 'Retailer Price' =
+			IF ( ISINSCOPE ( Products[competitor] ), [Latest Price Paid] )
 		formatString: #,0
 		lineageTag: 98b4a5b9-b02e-5ab7-baff-4ed8155ba991
 
@@ -252,47 +268,58 @@ table Metrics
 			    )
 		lineageTag: a4fddc99-05fd-5203-a858-c2591f6a10d6
 
-	measure 'Items Followed' = COUNTROWS ( Items ) + 0
+	measure 'Items Followed' =
+			COUNTROWS ( Items ) + 0
 		formatString: #,0
 		lineageTag: f1a9d605-2a7d-5f12-9b35-c6fe0c1b55ec
 
-	measure 'Items Priced Online' = DISTINCTCOUNTNOBLANK ( Products[item_key] ) + 0
+	measure 'Items Priced Online' =
+			DISTINCTCOUNTNOBLANK ( Products[item_key] ) + 0
 		formatString: #,0
 		lineageTag: b9650a95-f7f5-57d7-b5aa-54ed544c4bb4
 
-	measure 'Items To Check' = COUNTROWS ( SUMMARIZE ( MatchReview, MatchReview[retailer], MatchReview[retailer_code] ) ) + 0
+	measure 'Items To Check' =
+			COUNTROWS ( SUMMARIZE ( MatchReview, MatchReview[retailer], MatchReview[retailer_code] ) ) + 0
 		formatString: #,0
 		lineageTag: 13a2ed66-9da1-5be7-bc1e-bacb501c89e7
 
-	measure 'Retailers Listing' = DISTINCTCOUNT ( Products[competitor] ) + 0
+	measure 'Retailers Listing' =
+			DISTINCTCOUNT ( Products[competitor] ) + 0
 		formatString: #,0
 		lineageTag: a13651af-4feb-50e8-8c2d-9fbe79e7e402
 
-	measure 'Act Now' = CALCULATE ( COUNTROWS ( Actions ), Actions[priority] = 1 ) + 0
+	measure 'Act Now' =
+			CALCULATE ( COUNTROWS ( Actions ), Actions[priority] = 1 ) + 0
 		formatString: #,0
 		lineageTag: 8d608493-2484-5d4f-b9eb-2aa40bc3167d
 
-	measure 'This Week' = CALCULATE ( COUNTROWS ( Actions ), Actions[priority] = 2 ) + 0
+	measure 'This Week' =
+			CALCULATE ( COUNTROWS ( Actions ), Actions[priority] = 2 ) + 0
 		formatString: #,0
 		lineageTag: bdfa7e2f-b6cc-5f43-996c-6653461da6da
 
-	measure 'Retailer Gaps' = CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] = "Price differs between retailers" ) + 0
+	measure 'Retailer Gaps' =
+			CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] = "Price differs between retailers" ) + 0
 		formatString: #,0
 		lineageTag: b421d1bc-8ecc-5dba-936c-0672ded41d37
 
-	measure 'Rival Promos New' = CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] = "Rival promo" ) + 0
+	measure 'Rival Promos New' =
+			CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] = "Rival promo" ) + 0
 		formatString: #,0
 		lineageTag: db5fb49b-2cad-5aef-a23f-03657167df9f
 
-	measure 'Our Price Moves' = CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] IN { "Our price went up", "Our price went down" } ) + 0
+	measure 'Our Price Moves' =
+			CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] IN { "Our price went up", "Our price went down" } ) + 0
 		formatString: #,0
 		lineageTag: 9b24fad1-b951-52b9-92a6-d71fc1fc5d8b
 
-	measure 'Rival Price Moves' = CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] IN { "Rival price went up", "Rival price went down" } ) + 0
+	measure 'Rival Price Moves' =
+			CALCULATE ( COUNTROWS ( Actions ), Actions[action_type] IN { "Rival price went up", "Rival price went down" } ) + 0
 		formatString: #,0
 		lineageTag: 7f9a2ff8-ad43-5ca3-915f-c09e7a9232a9
 
-	measure 'Shelf Price' = IF ( ISINSCOPE ( ItemPrices[retailer] ), MIN ( ItemPrices[price_paid] ) )
+	measure 'Shelf Price' =
+			IF ( ISINSCOPE ( ItemPrices[retailer] ), MIN ( ItemPrices[price_paid] ) )
 		formatString: #,0
 		lineageTag: 050800a2-4645-5764-b992-b0ee66a52794
 
@@ -330,11 +357,13 @@ table Metrics
 			    )
 		lineageTag: 48d5b0d1-a4e2-5518-934d-c03f3076815e
 
-	measure 'Items Online' = DISTINCTCOUNT ( ItemPrices[item_key] ) + 0
+	measure 'Items Online' =
+			DISTINCTCOUNT ( ItemPrices[item_key] ) + 0
 		formatString: #,0
 		lineageTag: 79a9bca5-181b-5de8-b61e-5363f1924a11
 
-	measure 'Items At 2+ Retailers' = COUNTROWS ( FILTER ( VALUES ( ItemPrices[item_key] ), CALCULATE ( DISTINCTCOUNT ( ItemPrices[retailer] ) ) > 1 ) ) + 0
+	measure 'Items At 2+ Retailers' =
+			COUNTROWS ( FILTER ( VALUES ( ItemPrices[item_key] ), CALCULATE ( DISTINCTCOUNT ( ItemPrices[retailer] ) ) > 1 ) ) + 0
 		formatString: #,0
 		lineageTag: b2ab8a8d-79e7-5c25-af91-5c6fe0b1b11c
 
@@ -348,27 +377,33 @@ table Metrics
 		formatString: #,0
 		lineageTag: 40018d70-22fb-5cb9-9a27-2ef4e024f311
 
-	measure 'Listings On Promo Now' = CALCULATE ( COUNTROWS ( ItemPrices ), NOT ISBLANK ( ItemPrices[promo_price] ) ) + 0
+	measure 'Listings On Promo Now' =
+			CALCULATE ( COUNTROWS ( ItemPrices ), NOT ISBLANK ( ItemPrices[promo_price] ) ) + 0
 		formatString: #,0
 		lineageTag: 76ac1542-e914-59ad-b860-c47b8bc59779
 
-	measure 'Out Of Stock Listings' = CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_stock] = FALSE () ) + 0
+	measure 'Out Of Stock Listings' =
+			CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_stock] = FALSE () ) + 0
 		formatString: #,0
 		lineageTag: 8ab91266-1654-5e1b-8c59-f596f91d0946
 
-	measure 'Items Compared' = DISTINCTCOUNT ( Position[item_key] ) + 0
+	measure 'Items Compared' =
+			DISTINCTCOUNT ( Position[item_key] ) + 0
 		formatString: #,0
 		lineageTag: 8c02ecf7-ddef-58c2-b59d-6ae5513c364e
 
-	measure 'Items Above Typical Rival' = CALCULATE ( DISTINCTCOUNT ( Position[item_key] ), Position[gap_vs_median_pct] > 0 ) + 0
+	measure 'Items Above Typical Rival' =
+			CALCULATE ( DISTINCTCOUNT ( Position[item_key] ), Position[gap_vs_median_pct] > 0 ) + 0
 		formatString: #,0
 		lineageTag: 275a24c4-3c5f-53b6-a8a0-2895587d88b0
 
-	measure 'Items Below Typical Rival' = CALCULATE ( DISTINCTCOUNT ( Position[item_key] ), Position[gap_vs_median_pct] < 0 ) + 0
+	measure 'Items Below Typical Rival' =
+			CALCULATE ( DISTINCTCOUNT ( Position[item_key] ), Position[gap_vs_median_pct] < 0 ) + 0
 		formatString: #,0
 		lineageTag: c539b920-3cac-5cca-bc7c-12b8a32c597e
 
-	measure 'Avg Gap Vs Typical %' = AVERAGE ( Position[gap_vs_median_pct] ) / 100
+	measure 'Avg Gap Vs Typical %' =
+			AVERAGE ( Position[gap_vs_median_pct] ) / 100
 		formatString: 0.0%
 		lineageTag: 47cd9f0b-d768-5cbb-936b-7385c3e552d3
 
@@ -388,23 +423,28 @@ table Metrics
 		formatString: 0.0%
 		lineageTag: 7311f540-5027-5a11-b5a2-d42ec3f41124
 
-	measure 'Rival Listings On Promo' = CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_our_groups] = TRUE (), NOT ISBLANK ( ItemPrices[promo_price] ) ) + 0
+	measure 'Rival Listings On Promo' =
+			CALCULATE ( COUNTROWS ( ItemPrices ), ItemPrices[in_our_groups] = TRUE (), NOT ISBLANK ( ItemPrices[promo_price] ) ) + 0
 		formatString: #,0
 		lineageTag: 4bafbed2-35c3-5057-bdba-e3b69a91e948
 
-	measure 'Deepest Rival Discount %' = CALCULATE ( MAX ( ItemPrices[discount_pct] ), ItemPrices[in_our_groups] = TRUE () ) / 100
+	measure 'Deepest Rival Discount %' =
+			CALCULATE ( MAX ( ItemPrices[discount_pct] ), ItemPrices[in_our_groups] = TRUE () ) / 100
 		formatString: 0.0%
 		lineageTag: 8ccf208f-7949-52dc-a13a-e1501f8d16c0
 
-	measure 'Times On Promo' = COUNTROWS ( Promotions ) + 0
+	measure 'Times On Promo' =
+			COUNTROWS ( Promotions ) + 0
 		formatString: #,0
 		lineageTag: f3926fce-cc87-57f5-a814-a1d00323cd35
 
-	measure 'Promos Seen Starting' = CALCULATE ( COUNTROWS ( Promotions ), Promotions[started_before_tracking] = "No" ) + 0
+	measure 'Promos Seen Starting' =
+			CALCULATE ( COUNTROWS ( Promotions ), Promotions[started_before_tracking] = "No" ) + 0
 		formatString: #,0
 		lineageTag: 66ba820a-5c29-52d2-96f9-d7864ec85856
 
-	measure 'Promo Days' = SUM ( Promotions[days_on_promo] ) + 0
+	measure 'Promo Days' =
+			SUM ( Promotions[days_on_promo] ) + 0
 		formatString: #,0
 		lineageTag: 72ca0e02-3109-5749-83c1-67d17bfc9cd7
 
@@ -417,23 +457,28 @@ table Metrics
 		formatString: 0.0
 		lineageTag: 50621872-5f25-5607-a421-6bd793f5e20d
 
-	measure 'Avg Promo Discount %' = AVERAGE ( Promotions[avg_discount_pct] ) / 100
+	measure 'Avg Promo Discount %' =
+			AVERAGE ( Promotions[avg_discount_pct] ) / 100
 		formatString: 0.0%
 		lineageTag: 483674e4-c9f4-519a-bdeb-03340d3bfd57
 
-	measure 'Deepest Discount %' = MAX ( Promotions[max_discount_pct] ) / 100
+	measure 'Deepest Discount %' =
+			MAX ( Promotions[max_discount_pct] ) / 100
 		formatString: 0.0%
 		lineageTag: 28dadad8-f78b-5e00-9f24-58aa773e8a06
 
-	measure 'Last Promo Start' = MAX ( Promotions[start_date] )
+	measure 'Last Promo Start' =
+			MAX ( Promotions[start_date] )
 		formatString: dd mmm yyyy
 		lineageTag: eb73af71-a2bc-5ae9-bcc6-b36331c1e0db
 
-	measure 'Avg Days Between Promos' = AVERAGE ( Promotions[days_since_previous_promo] )
+	measure 'Avg Days Between Promos' =
+			AVERAGE ( Promotions[days_since_previous_promo] )
 		formatString: 0.0
 		lineageTag: 5cac84d8-2846-56b2-acf7-888619b0622b
 
-	measure 'Promos Running Now' = CALCULATE ( COUNTROWS ( Promotions ), Promotions[ongoing] = "Yes", REMOVEFILTERS ( 'Date' ) ) + 0
+	measure 'Promos Running Now' =
+			CALCULATE ( COUNTROWS ( Promotions ), Promotions[ongoing] = "Yes", REMOVEFILTERS ( 'Date' ) ) + 0
 		formatString: #,0
 		lineageTag: fd4ff7cf-6194-5a15-a731-4c75e282d198
 
@@ -447,27 +492,33 @@ table Metrics
 			    )
 		lineageTag: 6a1356da-5774-5eda-ad84-c2a6560da8e6
 
-	measure 'Share On Promo %' = DIVIDE ( SUM ( DailyPrices[on_promo] ), COUNTROWS ( DailyPrices ) )
+	measure 'Share On Promo %' =
+			DIVIDE ( SUM ( DailyPrices[on_promo] ), COUNTROWS ( DailyPrices ) )
 		formatString: 0.0%
 		lineageTag: 77c05cda-49d3-53a6-9198-95e3b574b9e7
 
-	measure 'Avg Increase %' = CALCULATE ( AVERAGE ( PriceChanges[change_pct] ), PriceChanges[change_type] = "increase" ) / 100
+	measure 'Avg Increase %' =
+			CALCULATE ( AVERAGE ( PriceChanges[change_pct] ), PriceChanges[change_type] = "increase" ) / 100
 		formatString: 0.0%
 		lineageTag: 84e3ee2e-8522-5e18-9dd2-6242b37e986f
 
-	measure 'Avg Drop %' = CALCULATE ( AVERAGE ( PriceChanges[change_pct] ), PriceChanges[change_type] = "decrease" ) / 100
+	measure 'Avg Drop %' =
+			CALCULATE ( AVERAGE ( PriceChanges[change_pct] ), PriceChanges[change_type] = "decrease" ) / 100
 		formatString: 0.0%
 		lineageTag: 608cd90d-ba11-52bd-8e00-0f628efcf2c3
 
-	measure 'Avg Normal Price Change % (period)' = AVERAGEX ( VALUES ( Products[product_id] ), [Normal Price Change % (period)] )
+	measure 'Avg Normal Price Change % (period)' =
+			AVERAGEX ( VALUES ( Products[product_id] ), [Normal Price Change % (period)] )
 		formatString: 0.0%
 		lineageTag: 987a8170-81e9-5936-8112-facc70e4d467
 
-	measure 'Price Moves Per Product' = DIVIDE ( [Normal Price Increases] + [Normal Price Drops], [Products Tracked] )
+	measure 'Price Moves Per Product' =
+			DIVIDE ( [Normal Price Increases] + [Normal Price Drops], [Products Tracked] )
 		formatString: #,0
 		lineageTag: 6f56435a-a165-5f55-8585-df2122fd9a8e
 
-	measure 'Out Of Stock %' = DIVIDE ( CALCULATE ( COUNTROWS ( DailyPrices ), DailyPrices[in_stock] = 0 ), COUNTROWS ( DailyPrices ) )
+	measure 'Out Of Stock %' =
+			DIVIDE ( CALCULATE ( COUNTROWS ( DailyPrices ), DailyPrices[in_stock] = 0 ), COUNTROWS ( DailyPrices ) )
 		formatString: 0.0%
 		lineageTag: 28d5ae7a-4ca3-5fdf-a8c8-dddab87aa89c
 
@@ -478,7 +529,8 @@ table Metrics
 		formatString: #,0
 		lineageTag: 5e0cb9b6-79e6-5ffb-81ce-c0b9962a5bd7
 
-	measure 'Failed Runs' = CALCULATE ( COUNTROWS ( ScraperRuns ), ScraperRuns[status] IN { "failed", "partial" } ) + 0
+	measure 'Failed Runs' =
+			CALCULATE ( COUNTROWS ( ScraperRuns ), ScraperRuns[status] IN { "failed", "partial" } ) + 0
 		formatString: #,0
 		lineageTag: 79951d9e-d90f-51fc-b933-8c3fa609445e
 
@@ -494,12 +546,149 @@ table Metrics
 		formatString: #,0
 		lineageTag: b10de9c8-5192-541b-983b-dff1d17096dd
 
-	measure 'Last Run' = MAX ( ScraperRuns[started_at] )
+	measure 'Last Run' =
+			MAX ( ScraperRuns[started_at] )
 		formatString: dd mmm yyyy hh:nn
 		lineageTag: 5f701ee0-7b47-52a2-83d8-0171415420b0
 
+	measure 'Shelf Products' =
+			COUNTROWS ( Shelf ) + 0
+		formatString: #,0
+		lineageTag: 7a692909-82cf-52a7-83e3-7c8dc2ea3ad0
+
+	measure 'Shelf On Promo' =
+			CALCULATE ( COUNTROWS ( Shelf ), Shelf[on_promo] = "Yes" ) + 0
+		formatString: #,0
+		lineageTag: e1ae2eef-d468-5fef-9b13-6345f2ca1bdf
+
+	measure 'Shelf On Promo %' =
+			DIVIDE ( [Shelf On Promo], [Shelf Products] )
+		formatString: 0.0%
+		lineageTag: 9cbd5f1a-213d-5350-b152-228e77a759f6
+
+	measure 'Shelf Avg Discount %' =
+			CALCULATE ( AVERAGE ( Shelf[discount_pct] ), Shelf[on_promo] = "Yes" ) / 100
+		formatString: 0.0%
+		lineageTag: e2c8cb48-fce1-5c28-bac0-a8f5cbaba2ce
+
+	measure 'Shelf Deepest Discount %' =
+			MAX ( Shelf[discount_pct] ) / 100
+		formatString: 0.0%
+		lineageTag: 6d2fa6cb-8b35-5ddd-b1ff-b8d1a68fe2cf
+
+	measure 'Shelf Median Price' =
+			MEDIAN ( Shelf[price_paid] )
+		formatString: #,0
+		lineageTag: 90b507a7-3c6a-5ce7-a398-c36273333ae7
+
+	measure 'Shelf Price Paid' =
+			MIN ( Shelf[price_paid] )
+		formatString: #,0
+		lineageTag: cbf9a602-166f-57de-a57f-b0b3afabe45b
+
+	measure 'Shelf Normal Price' =
+			MIN ( Shelf[normal_price] )
+		formatString: #,0
+		lineageTag: 0ec01b72-7464-5cc9-a4f7-08f548494464
+
+	measure 'Shelf Cheapest' =
+			VAR lo = MIN ( Shelf[price_paid] )
+			VAR names = CALCULATETABLE ( VALUES ( Shelf[name] ), Shelf[price_paid] = lo )
+			RETURN
+			    IF ( NOT ISBLANK ( lo ),
+			        "KES " & FORMAT ( lo, "#,0" ) & " · " & CONCATENATEX ( TOPN ( 1, names, Shelf[name], ASC ), Shelf[name] ) )
+		lineageTag: d03a3774-fa49-5d0e-8cb1-e92c6602705d
+
+	measure 'Shelf Dearest' =
+			VAR hi = MAX ( Shelf[price_paid] )
+			VAR names = CALCULATETABLE ( VALUES ( Shelf[name] ), Shelf[price_paid] = hi )
+			RETURN
+			    IF ( NOT ISBLANK ( hi ),
+			        "KES " & FORMAT ( hi, "#,0" ) & " · " & CONCATENATEX ( TOPN ( 1, names, Shelf[name], ASC ), Shelf[name] ) )
+		lineageTag: 43f184eb-bf03-5da3-9be6-b754d4da1cf7
+
+	measure 'Shelf Cheapest Per Unit' =
+			VAR unit = CALCULATE ( MAX ( Shelf[unit_label] ), Shelf[unit_label] = "per kg" )
+			VAR u = IF ( NOT ISBLANK ( unit ), unit, CALCULATE ( MAX ( Shelf[unit_label] ), NOT ISBLANK ( Shelf[per_unit] ) ) )
+			VAR lo = CALCULATE ( MIN ( Shelf[per_unit] ), Shelf[unit_label] = u )
+			VAR names = CALCULATETABLE ( VALUES ( Shelf[name] ), Shelf[unit_label] = u, Shelf[per_unit] = lo )
+			RETURN
+			    IF ( NOT ISBLANK ( lo ),
+			        "KES " & FORMAT ( lo, "#,0" ) & " " & u & " · " & CONCATENATEX ( TOPN ( 1, names, Shelf[name], ASC ), Shelf[name] ) )
+		lineageTag: bdd01271-fa9e-5017-85b0-ac1b7383d6f8
+
+	measure 'Shelf Place In Category' =
+			IF ( HASONEVALUE ( Shelf[product_id] ),
+			    "#" & MIN ( Shelf[price_rank] ) & " of " & MIN ( Shelf[products_in_category] ) & " (1 = cheapest)" )
+		lineageTag: 02b4ea75-8cbb-5f52-a579-40586b9ac62b
+
+	measure 'Shelf With Offer' =
+			CALCULATE ( COUNTROWS ( Shelf ), NOT ISBLANK ( Shelf[offer_label] ) ) + 0
+		formatString: #,0
+		lineageTag: 5502c2b0-66ef-5ba5-af97-6a15a49d7535
+
+	measure 'Shelf Ending In 7 Days' =
+			CALCULATE ( COUNTROWS ( Shelf ), Shelf[days_left] >= 0, Shelf[days_left] <= 7 ) + 0
+		formatString: #,0
+		lineageTag: 0c195798-767b-50ee-beda-195da156d999
+
+	measure 'Shelf Pack Offers' =
+			CALCULATE ( COUNTROWS ( Shelf ), NOT ISBLANK ( Shelf[pack_offer_type] ) ) + 0
+		formatString: #,0
+		lineageTag: 693592aa-b11f-5c09-9f5c-0c30ac3bd7bc
+
+	measure 'Shelf Our Products' =
+			CALCULATE ( COUNTROWS ( Shelf ), Shelf[ours] = "Ours" ) + 0
+		formatString: #,0
+		lineageTag: f3da3d0c-0f3a-532f-9cfb-e08745758390
+
+	measure 'Shelf Price Rises 30d' =
+			CALCULATE ( COUNTROWS ( Shelf ), Shelf[change_30d_pct] > 0 ) + 0
+		formatString: #,0
+		lineageTag: d09119b9-c682-507c-8d41-33ba8b72a06d
+
+	measure 'Shelf Promo Days 90d' =
+			SUM ( Shelf[promo_days_90d] ) + 0
+		formatString: #,0
+		lineageTag: ce56a0dd-cff7-572f-9b52-a8a421b56bbf
+
+	measure 'Shelf Row Colour' =
+			SWITCH ( SELECTEDVALUE ( Shelf[price_position] ), "Cheapest", "#D9EFD5", "Dearest", "#F8D7D7" )
+		lineageTag: 9740f910-854c-5959-8a96-db4417ef7db1
+
+	measure 'Shelf Per Unit Colour' =
+			VAR p = SELECTEDVALUE ( Shelf[per_unit_position] )
+			RETURN SWITCH ( TRUE (), LEFT ( p, 8 ) = "Cheapest", "#D9EFD5", LEFT ( p, 7 ) = "Dearest", "#F8D7D7" )
+		lineageTag: 17839ed6-5084-508d-ad32-901e10cc2a9e
+
+	measure 'Shelf Ours Colour' =
+			IF ( SELECTEDVALUE ( Shelf[ours] ) = "Ours", "#1F6F3F" )
+		lineageTag: d4eb439d-dd89-5950-b175-69ede0b350bf
+
+	measure 'Promos Started 30d' =
+			CALCULATE (
+			    COUNTROWS ( Promotions ),
+			    Promotions[start_date] >= TODAY () - 29,
+			    Promotions[started_before_tracking] = "No",
+			    REMOVEFILTERS ( 'Date' )
+			) + 0
+		formatString: #,0
+		lineageTag: bf2ded81-f768-5edd-8019-c3e023926d21
+
+	measure 'Pack Offers Listed' =
+			CALCULATE ( COUNTROWS ( PackOffers ), PackOffers[listed_now] = TRUE () ) + 0
+		formatString: #,0
+		lineageTag: 142f6271-e583-5fda-b6d1-e2bfcd6b1c5e
+
+	measure 'Pack Offers Gone' =
+			CALCULATE ( COUNTROWS ( PackOffers ), PackOffers[listed_now] = FALSE () ) + 0
+		formatString: #,0
+		lineageTag: 58bcbc88-7439-5a9b-96dc-fd869293e093
+
 	column Hidden
+		dataType: int64
 		isHidden
+		isDataTypeInferred
 		lineageTag: 439b50b5-c8f2-5604-8c36-a041e17a6885
 		summarizeBy: none
 		sourceColumn: [Hidden]

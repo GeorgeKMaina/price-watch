@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "f8342b3e4d815c0897a7",
+  "position": {
+    "x": 10,
+    "y": 124,
+    "z": 6000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Price Paid"
+                }
+              },
+              "queryRef": "Metrics.Shelf Price Paid",
+              "nativeQueryRef": "Shelf Price Paid",
+              "displayName": "Price paid now (KES)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

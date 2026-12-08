@@ -168,6 +168,14 @@ table Promotions
 
 		annotation SummarizationSetBy = Automatic
 
+	column offer_label
+		dataType: string
+		lineageTag: 7b2153a4-4258-581b-b2c7-8234867d7029
+		summarizeBy: none
+		sourceColumn: offer_label
+
+		annotation SummarizationSetBy = Automatic
+
 	partition Promotions = m
 		mode: import
 		source =
@@ -186,7 +194,7 @@ table Promotions
 				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
 				        each [rows]),
 				    Rows = List.Combine(Pages),
-				    Columns = {"promo_id", "product_id", "promo_no", "start_date", "last_promo_date", "ended_on", "days_on_promo", "ongoing", "started_before_tracking", "normal_price_at_start", "lowest_promo_price", "avg_discount_pct", "max_discount_pct", "days_since_previous_promo", "promo_period", "start_weekday", "start_weekday_no", "discount_band"},
+				    Columns = {"promo_id", "product_id", "promo_no", "start_date", "last_promo_date", "ended_on", "days_on_promo", "ongoing", "started_before_tracking", "normal_price_at_start", "lowest_promo_price", "avg_discount_pct", "max_discount_pct", "days_since_previous_promo", "promo_period", "start_weekday", "start_weekday_no", "discount_band", "offer_label"},
 				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
 				    Typed = Table.TransformColumnTypes(Data, {
 				        {"promo_id", Int64.Type},
@@ -206,10 +214,10 @@ table Promotions
 				        {"promo_period", type text},
 				        {"start_weekday", type text},
 				        {"start_weekday_no", Int64.Type},
-				        {"discount_band", type text}
+				        {"discount_band", type text},
+				        {"offer_label", type text}
 				    }, "en-US")
 				in
 				    Typed
 
 	annotation PBI_ResultType = Table
-

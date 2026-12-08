@@ -112,4 +112,3 @@ table PricePeriods
 				    Typed
 
 	annotation PBI_ResultType = Table
-

@@ -8,7 +8,7 @@ The first refresh builds it; later ones swap in the new data without blocking Po
 import sys
 import time
 
-from . import db
+from . import db, shelf
 
 
 def main(argv=None) -> None:
@@ -39,8 +39,13 @@ def main(argv=None) -> None:
                     "(SELECT count(*) FROM actions)")
         a, b, c = cur.fetchone()
     conn.commit()
-    conn.close()
     print(f"insights refreshed in {time.time() - t:.0f}s: {a} item prices, {b} rival comparisons, {c} actions")
+    # today's shelf per retailer (cheapest / dearest per category, offers, promo record)
+    t = time.time()
+    sized = shelf.update_sizes(conn)
+    n = shelf.rebuild(conn)
+    conn.close()
+    print(f"shelf refreshed in {time.time() - t:.0f}s: {n} products ({sized} pack sizes read)")
 
 
 if __name__ == "__main__":

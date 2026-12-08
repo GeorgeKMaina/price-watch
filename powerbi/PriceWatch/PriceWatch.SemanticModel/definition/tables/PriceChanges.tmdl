@@ -110,4 +110,3 @@ table PriceChanges
 				    Typed
 
 	annotation PBI_ResultType = Table
-

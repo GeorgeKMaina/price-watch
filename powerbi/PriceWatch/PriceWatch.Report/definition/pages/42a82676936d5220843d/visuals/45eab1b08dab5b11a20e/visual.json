@@ -1,0 +1,139 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "45eab1b08dab5b11a20e",
+  "position": {
+    "x": 420,
+    "y": 464,
+    "z": 13000,
+    "width": 850,
+    "height": 246,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PackOffers"
+                    }
+                  },
+                  "Property": "pack_offer_type"
+                }
+              },
+              "queryRef": "PackOffers.pack_offer_type",
+              "nativeQueryRef": "pack_offer_type",
+              "displayName": "Pack deal"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PackOffers"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "PackOffers.name",
+              "nativeQueryRef": "name",
+              "displayName": "Product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PackOffers"
+                    }
+                  },
+                  "Property": "first_seen"
+                }
+              },
+              "queryRef": "PackOffers.first_seen",
+              "nativeQueryRef": "first_seen",
+              "displayName": "First seen"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PackOffers"
+                    }
+                  },
+                  "Property": "last_seen"
+                }
+              },
+              "queryRef": "PackOffers.last_seen",
+              "nativeQueryRef": "last_seen",
+              "displayName": "Last seen"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PackOffers"
+                    }
+                  },
+                  "Property": "listed_now"
+                }
+              },
+              "queryRef": "PackOffers.listed_now",
+              "nativeQueryRef": "listed_now",
+              "displayName": "Listed now"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "PackOffers"
+                  }
+                },
+                "Property": "first_seen"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pack deals: when they appeared and left (newest first)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

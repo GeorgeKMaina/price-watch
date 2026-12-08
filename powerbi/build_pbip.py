@@ -49,7 +49,8 @@ TABLES = [
         ("sku", S, "type text", None, False, None), ("name", S, "type text", None, False, None),
         ("category", S, "type text", None, False, None), ("site_category", S, "type text", None, False, None),
         ("site_category_1", S, "type text", None, False, None), ("site_category_2", S, "type text", None, False, None),
-        ("site_category_3", S, "type text", None, False, None), ("product_group", S, "type text", None, False, None),
+        ("site_category_3", S, "type text", None, False, None), ("site_category_4", S, "type text", None, False, None),
+        ("product_group", S, "type text", None, False, None),
         ("item", S, "type text", None, False, None), ("key_item", S, "type text", None, False, None),
         ("currency", S, "type text", None, False, None), ("url", S, "type text", None, False, None),
         ("first_seen", D, "type date", "dd mmm yyyy", False, None), ("last_seen", D, "type date", "dd mmm yyyy", False, None),
@@ -128,7 +129,45 @@ TABLES = [
         ("lowest_promo_price", N, "type number", "#,0", False, None), ("avg_discount_pct", N, "type number", "0.0", False, None),
         ("max_discount_pct", N, "type number", "0.0", False, None), ("days_since_previous_promo", I, "Int64.Type", "0", False, None),
         ("promo_period", S, "type text", None, False, None), ("start_weekday", S, "type text", None, False, "start_weekday_no"),
-        ("start_weekday_no", I, "Int64.Type", "0", True, None), ("discount_band", S, "type text", None, False, None)]),
+        ("start_weekday_no", I, "Int64.Type", "0", True, None), ("discount_band", S, "type text", None, False, None),
+        ("offer_label", S, "type text", None, False, None)]),
+    # today's shelf per retailer: price, place in the retailer's own category, offers, promo record (sql/shelf.sql)
+    ("Shelf", "v_shelf", [
+        ("product_id", I, "Int64.Type", "0", True, None), ("retailer", S, "type text", None, False, None),
+        ("cat_1", S, "type text", None, False, None), ("cat_2", S, "type text", None, False, None),
+        ("cat_3", S, "type text", None, False, None), ("cat_4", S, "type text", None, False, None),
+        ("site_category", S, "type text", None, False, None), ("name", S, "type text", None, False, None),
+        ("url", S, "type text", None, False, None), ("normal_price", N, "type number", "#,0", False, None),
+        ("promo_price", N, "type number", "#,0", False, None), ("price_paid", N, "type number", "#,0", False, None),
+        ("discount_pct", N, "type number", "0", False, None), ("on_promo", S, "type text", None, False, None),
+        ("in_stock", S, "type text", None, False, None), ("pack_size", N, "type number", "#,0.##", False, None),
+        ("pack_unit", S, "type text", None, False, None), ("per_unit", N, "type number", "#,0", False, None),
+        ("unit_label", S, "type text", None, False, None), ("offer_label", S, "type text", None, False, None),
+        ("offer_ends", D, "type date", "dd mmm yyyy", False, None), ("days_left", I, "Int64.Type", "0", False, None),
+        ("pack_offer_type", S, "type text", None, False, None), ("promo_since", D, "type date", "dd mmm yyyy", False, None),
+        ("promo_days_so_far", I, "Int64.Type", "0", False, None), ("promos_90d", I, "Int64.Type", "0", False, None),
+        ("promo_days_90d", I, "Int64.Type", "0", False, None), ("last_promo_ended", D, "type date", "dd mmm yyyy", False, None),
+        ("normal_30d_ago", N, "type number", "#,0", False, None), ("change_30d_pct", N, "type number", "0.0", False, None),
+        ("ours", S, "type text", None, False, None), ("supplier", S, "type text", None, False, None),
+        ("products_in_category", I, "Int64.Type", "0", False, None), ("price_rank", I, "Int64.Type", "0", False, None),
+        ("price_position", S, "type text", None, False, None), ("per_unit_rank", I, "Int64.Type", "0", False, None),
+        ("per_unit_position", S, "type text", None, False, None)]),
+    # offers built into the pack ("Buy 2 get 1 free", "+50% extra"), read from product names
+    ("PackOffers", "v_pack_offers", [
+        ("product_id", I, "Int64.Type", "0", True, None), ("retailer", S, "type text", None, False, None),
+        ("name", S, "type text", None, False, None), ("site_category", S, "type text", None, False, None),
+        ("pack_offer_type", S, "type text", None, False, None),
+        ("first_seen", DT, "type datetimezone", "dd mmm yyyy", False, None),
+        ("last_seen", DT, "type datetimezone", "dd mmm yyyy", False, None),
+        ("listed_now", B, "type logical", None, False, None)]),
+    # offer details over time: campaign / offer section and planned end, one row per change
+    ("OfferHistory", "v_offer_history", [
+        ("retailer", S, "type text", None, False, None), ("product_id", I, "Int64.Type", "0", True, None),
+        ("name", S, "type text", None, False, None), ("site_category", S, "type text", None, False, None),
+        ("observed_at", DT, "type datetimezone", "dd mmm yyyy", False, None), ("offer_label", S, "type text", None, False, None),
+        ("offer_from", DT, "type datetimezone", "dd mmm yyyy", False, None),
+        ("offer_to", DT, "type datetimezone", "dd mmm yyyy", False, None),
+        ("offer_ended", B, "type logical", None, False, None)]),
     ("ScraperRuns", "v_scraper_runs", [
         ("competitor", S, "type text", None, False, None), ("started_at", DT, "type datetimezone", "dd mmm yyyy hh:nn", False, None),
         ("finished_at", DT, "type datetimezone", "dd mmm yyyy hh:nn", False, None), ("status", S, "type text", None, False, None),
@@ -146,6 +185,9 @@ RELATIONSHIPS = [
     ("PricePeriods", "product_id", "Products", "product_id"),
     ("PriceChanges", "product_id", "Products", "product_id"),
     ("Promotions", "product_id", "Products", "product_id"),
+    ("Shelf", "product_id", "Products", "product_id"),
+    ("PackOffers", "product_id", "Products", "product_id"),
+    ("OfferHistory", "product_id", "Products", "product_id"),
     ("DailyPrices", "date", "Date", "Date"),
     ("PriceChanges", "date", "Date", "Date"),
     ("Promotions", "start_date", "Date", "Date"),
@@ -163,7 +205,8 @@ DATE_COLUMNS = [  # (name, dataType, format, hidden, sortBy)
 ORDER_BY = {"v_products": "product_id", "v_daily_prices": "product_id,date", "v_price_periods": "product_id,valid_from",
             "v_price_changes": "product_id,date,change_order", "v_promotions": "promo_id", "v_scraper_runs": "started_at",
             "v_items": "item_key", "v_match_review": "retailer,retailer_code,rank",
-            "v_item_prices": "item_key,retailer", "v_position": "item_key,retailer", "v_actions": "priority,action_id"}
+            "v_item_prices": "item_key,retailer", "v_position": "item_key,retailer", "v_actions": "priority,action_id",
+            "v_shelf": "product_id", "v_pack_offers": "product_id", "v_offer_history": "product_id,observed_at"}
 
 
 def m_source(view: str, cols) -> str:
@@ -262,7 +305,18 @@ def parse_measures() -> tuple[str, list[tuple[str, str]]]:
     return date_dax, [(n, b) for n, b in clean if n != "Date"]
 
 
+COUNT_MEASURES = {"Shelf Products", "Shelf On Promo", "Shelf With Offer", "Shelf Ending In 7 Days", "Shelf Pack Offers",
+                  "Shelf Our Products", "Shelf Price Rises 30d", "Shelf Promo Days 90d", "Pack Offers Listed",
+                  "Pack Offers Gone", "Promos Started 30d"}
+TEXT_MEASURES = {"Shelf Cheapest", "Shelf Dearest", "Shelf Cheapest Per Unit", "Shelf Place In Category",
+                 "Shelf Row Colour", "Shelf Per Unit Colour", "Shelf Ours Colour"}
+
+
 def measure_format(name: str) -> str | None:
+    if name in COUNT_MEASURES:
+        return "#,0"
+    if name in TEXT_MEASURES:
+        return None
     if name.endswith("%") or "%" in name:
         return "0.0%"
     if any(k in name for k in ("Price", "Marker", "Cheapest In Group")) and "Detail" not in name and "Colour" not in name \
@@ -425,8 +479,9 @@ class Page:
         self.visuals.append(container)
 
     # common pieces ------------------------------------------------------------------
-    def slicer(self, x, y, w, h, field, heading, dropdown=True, mode=None, buttons=False):
-        """field may be a list (a category tree: level 1 > level 2 > level 3)."""
+    def slicer(self, x, y, w, h, field, heading, dropdown=True, mode=None, buttons=False, single=False):
+        """field may be a list (a category tree: level 1 > level 2 > level 3).
+        single=True: exactly one value is always picked (e.g. one retailer at a time)."""
         fields = field if isinstance(field, list) else [field]
         objects = {"general": [{"properties": {"selfFilterEnabled": lit("true")}}]}
         if buttons:   # a row of buttons, one per value
@@ -435,6 +490,8 @@ class Page:
                        "selection": [{"properties": {"selectAllCheckboxEnabled": lit("true")}}]}
         elif mode or dropdown:
             objects["data"] = [{"properties": {"mode": lit(f"'{mode or 'Dropdown'}'")}}]
+        if single:
+            objects["selection"] = [{"properties": {"singleSelect": lit("true"), "strictSingleSelect": lit("true")}}]
         objects["header"] = [{"properties": {"show": lit("false")}}]   # the visual title names it already
         self.add("slicer", x, y, w, h, {"Values": fields}, heading=heading, objects=objects)
 
@@ -512,6 +569,158 @@ def in_filter(key, table, column, values):
 
 def ours_filter(key="ours"):
     return in_filter(key, "Items", "ours", ["Ours"])
+
+
+def colour_cols(*rules):
+    """Conditional formatting of table columns: rules = (queryRef like "Shelf.price_paid", colour measure, prop)."""
+    return {"values": [{"properties": {prop: {"solid": {"color": {"expr": meas(measure)}}}},
+                        "selector": {"data": [{"dataViewWildcard": {"matchingOption": 1}}], "metadata": ref}}
+                       for ref, measure, prop in rules]}
+
+
+def not_blank_filter(key, table, column):
+    """Visual filter: table[column] is not blank."""
+    return {"name": hexid("filter", key), "field": col(table, column), "type": "Advanced",
+            "filter": {"Version": 2, "From": [{"Name": "t", "Entity": table, "Type": 0}],
+                       "Where": [{"Condition": {"Not": {"Expression": {"Comparison": {
+                           "ComparisonKind": 0,
+                           "Left": {"Column": {"Expression": {"SourceRef": {"Source": "t"}}, "Property": column}},
+                           "Right": {"Literal": {"Value": "null"}}}}}}}]},
+            "howCreated": "User"}
+
+
+SITES = ["Foodplus", "Naivas", "Quickmart"]   # retailers crawled daily (Carrefour: hand-saved pages)
+CAT_TREE = [col("Products", f"site_category_{i}") for i in (1, 2, 3, 4)]
+
+
+def retailer_pages() -> list[Page]:
+    """Per-retailer pages: one retailer at a time, in that retailer's own category tree."""
+    pages = []
+    sites = [in_filter("sites", "Products", "competitor", SITES)]
+
+    def pickers(p, third=None):
+        p.slicer(10, 60, 330, 56, col("Products", "competitor"), "Retailer (one at a time)", buttons=True, single=True)
+        p.slicer(350, 60, 380, 56, CAT_TREE, "Their category (click > to open)")
+        if third:
+            p.slicer(740, 60, 230, 56, *third)
+        p.slicer(980 if third else 740, 60, 290 if third else 530, 56, col("Products", "search_text"), "Search products")
+
+    # ---------- A. the shelf: price ladder in the retailer's own category ----------
+    p = Page("shelf", "Retailer shelf", sites); pages.append(p)
+    p.header("Retailer shelf: who is cheapest, who is dearest",
+             "Pick a retailer, then one of its categories · green = cheapest, red = dearest (price paid, and per kg / litre / piece) · green names = ours")
+    pickers(p, (col("Shelf", "on_promo"), "On promo now", True, None, True))
+    for i, (m, label, w) in enumerate([("Shelf Products", "Products on shelf", 150), ("Shelf On Promo %", "On promo now", 150),
+                                       ("Shelf Median Price", "Median price (KES)", 150), ("Shelf Our Products", "Ours on shelf", 150)]):
+        p.card(10 + i * 158, 124, w, 84, m, label)
+    for i, (m, label) in enumerate([("Shelf Cheapest", "Cheapest"), ("Shelf Dearest", "Dearest"),
+                                    ("Shelf Cheapest Per Unit", "Best value (per unit)")]):
+        p.card(642 + i * 210, 124, 202, 84, m, label)
+    p.add("tableEx", 10, 216, 1260, 494,
+          {"Values": [(col("Shelf", "name"), "Product"), (col("Shelf", "price_position"), "Position"),
+                      (col("Shelf", "price_paid"), "Price paid"), (col("Shelf", "normal_price"), "Normal"),
+                      (col("Shelf", "discount_pct"), "Promo %"), (col("Shelf", "per_unit"), "Per unit"),
+                      (col("Shelf", "unit_label"), "Unit"), (col("Shelf", "per_unit_position"), "Value"),
+                      (col("Shelf", "offer_label"), "Offer / campaign"), (col("Shelf", "days_left"), "Days left"),
+                      (col("Shelf", "pack_offer_type"), "Pack offer"), (col("Shelf", "promo_since"), "On promo since"),
+                      (col("Shelf", "promos_90d"), "Promos (90d)"), (col("Shelf", "change_30d_pct"), "Normal price 30d %"),
+                      (col("Shelf", "in_stock"), "In stock"), (col("Shelf", "site_category"), "Category")]},
+          heading="Price ladder: cheapest first",
+          sort=(col("Shelf", "price_paid"), "Ascending"),
+          objects=colour_cols(("Shelf.price_paid", "Shelf Row Colour", "backColor"),
+                              ("Shelf.per_unit", "Shelf Per Unit Colour", "backColor"),
+                              ("Shelf.name", "Shelf Ours Colour", "fontColor")))
+
+    # ---------- B. promos: running now, and every promo episode ----------
+    p = Page("retailpromos", "Retailer promos", sites); pages.append(p)
+    p.header("Retailer promos: what's on promo, since when, how deep",
+             "Pick a retailer and category · promo start/end/length come from the daily prices; offer labels from Dec 2026")
+    pickers(p, (col("Promotions", "ongoing"), "Running now?", True, None, True))
+    for i, (m, label) in enumerate([("Shelf On Promo", "On promo now"), ("Shelf On Promo %", "Share of shelf on promo"),
+                                    ("Shelf Avg Discount %", "Average discount now"), ("Promos Started 30d", "Promos started (30 days)"),
+                                    ("Avg Promo Length (days)", "Average promo length (days)"), ("Shelf Ending In 7 Days", "Offers ending in 7 days")]):
+        p.card(10 + i * 212, 124, 202, 84, m, label)
+    p.add("barChart", 10, 216, 400, 494,
+          {"Category": CAT_TREE, "Y": [(meas("Shelf On Promo"), "On promo now")]},
+          heading="Promos running now, by category (double-click to drill down)",
+          sort=(meas("Shelf On Promo"), "Descending"))
+    p.add("tableEx", 420, 216, 850, 240,
+          {"Values": [(col("Shelf", "name"), "Product"), (col("Shelf", "normal_price"), "Normal"),
+                      (col("Shelf", "promo_price"), "Promo"), (col("Shelf", "discount_pct"), "Discount %"),
+                      (col("Shelf", "promo_since"), "Since"), (col("Shelf", "promo_days_so_far"), "Days so far"),
+                      (col("Shelf", "offer_label"), "Offer / campaign"), (col("Shelf", "offer_ends"), "Ends"),
+                      (col("Shelf", "days_left"), "Days left"), (col("Shelf", "promos_90d"), "Promos (90d)")]},
+          heading="On promo now (deepest first)", sort=(col("Shelf", "discount_pct"), "Descending"),
+          filters=[in_filter("promo_now_b", "Shelf", "on_promo", ["Yes"])],
+          objects=colour_cols(("Shelf.name", "Shelf Ours Colour", "fontColor")))
+    p.add("tableEx", 420, 464, 850, 246,
+          {"Values": [(col("Promotions", "start_date"), "Started"), (col("Promotions", "ended_on"), "Ended"),
+                      (col("Products", "name"), "Product"), (col("Promotions", "days_on_promo"), "Days"),
+                      (col("Promotions", "max_discount_pct"), "Max discount %"), (col("Promotions", "offer_label"), "Offer / campaign"),
+                      (col("Promotions", "started_before_tracking"), "Started before tracking")]},
+          heading="Every promo episode (newest first)", sort=(col("Promotions", "start_date"), "Descending"))
+
+    # ---------- C. offers and multi-buys ----------
+    p = Page("retailoffers", "Offers & multi-buys", sites); pages.append(p)
+    p.header("Offers & multi-buys: campaigns, featured sections and pack deals",
+             "Campaign / offer section and end date as the website shows them; pack deals (Buy 2 get 1, +50% extra, bundles) read from product names")
+    pickers(p, (col("PackOffers", "pack_offer_type"), "Pack offer type"))
+    for i, (m, label) in enumerate([("Shelf With Offer", "Products in a campaign / section"),
+                                    ("Shelf Ending In 7 Days", "Offers ending in 7 days"),
+                                    ("Pack Offers Listed", "Pack deals listed now"), ("Pack Offers Gone", "Pack deals gone")]):
+        p.card(10 + i * 318, 124, 308, 84, m, label)
+    p.add("barChart", 10, 216, 400, 240,
+          {"Category": [(col("Shelf", "offer_label"), "Campaign / section")], "Y": [(meas("Shelf With Offer"), "Products")]},
+          heading="Campaigns and featured sections running now", sort=(meas("Shelf With Offer"), "Descending"))
+    p.add("barChart", 10, 464, 400, 246,
+          {"Category": [(col("PackOffers", "pack_offer_type"), "Pack deal")], "Y": [(meas("Pack Offers Listed"), "Listed now")]},
+          heading="Pack deals listed now, by type", sort=(meas("Pack Offers Listed"), "Descending"))
+    p.add("tableEx", 420, 216, 850, 240,
+          {"Values": [(col("Shelf", "offer_label"), "Campaign / section"), (col("Shelf", "name"), "Product"),
+                      (col("Shelf", "price_paid"), "Price paid"), (col("Shelf", "discount_pct"), "Promo %"),
+                      (col("Shelf", "offer_ends"), "Ends"), (col("Shelf", "days_left"), "Days left")]},
+          heading="Products in a campaign or offer section (ending soonest first)",
+          sort=(col("Shelf", "days_left"), "Ascending"),
+          filters=[not_blank_filter("offer_only_c", "Shelf", "offer_label")],
+          objects=colour_cols(("Shelf.name", "Shelf Ours Colour", "fontColor")))
+    p.add("tableEx", 420, 464, 850, 246,
+          {"Values": [(col("PackOffers", "pack_offer_type"), "Pack deal"), (col("PackOffers", "name"), "Product"),
+                      (col("PackOffers", "first_seen"), "First seen"), (col("PackOffers", "last_seen"), "Last seen"),
+                      (col("PackOffers", "listed_now"), "Listed now")]},
+          heading="Pack deals: when they appeared and left (newest first)",
+          sort=(col("PackOffers", "first_seen"), "Descending"))
+
+    # ---------- D. any website product: its full record ----------
+    p = Page("product", "Product detail", sites); pages.append(p)
+    p.header("Product detail: one product's full record",
+             "Pick a retailer and a product (any product on their website, not only ours)")
+    p.slicer(10, 60, 330, 56, col("Products", "competitor"), "Retailer (one at a time)", buttons=True, single=True)
+    p.slicer(350, 60, 300, 56, CAT_TREE, "Their category")
+    p.slicer(660, 60, 380, 56, col("Products", "name"), "Product (type to search, pick one)", single=True)
+    p.slicer(1050, 60, 220, 56, col("Date", "Date"), "Dates", mode="Between")
+    for i, (m, label) in enumerate([("Shelf Price Paid", "Price paid now (KES)"), ("Shelf Normal Price", "Normal price (KES)"),
+                                    ("Shelf Place In Category", "Place in its category"), ("Times On Promo", "Times on promo (tracked)"),
+                                    ("Shelf Promo Days 90d", "Days on promo (90 days)"), ("Avg Promo Discount %", "Average promo discount")]):
+        p.card(10 + i * 212, 124, 202, 84, m, label)
+    p.add("lineChart", 10, 216, 1260, 230,
+          {"Category": [col("Date", "Date")],
+           "Y": [(meas("Normal Price On Date"), "Normal price"), (meas("Price Paid On Date"), "Price paid (incl. promos)")]},
+          heading="Price history")
+    p.add("tableEx", 10, 454, 500, 256,
+          {"Values": [(col("Promotions", "promo_period"), "Period"), (col("Promotions", "days_on_promo"), "Days"),
+                      (col("Promotions", "max_discount_pct"), "Max discount %"), (col("Promotions", "offer_label"), "Offer / campaign"),
+                      (col("Promotions", "ongoing"), "Running")]},
+          heading="Promotions", sort=(col("Promotions", "promo_period"), "Descending"))
+    p.add("tableEx", 520, 454, 380, 256,
+          {"Values": [(col("PriceChanges", "date"), "Date"), (col("PriceChanges", "change_label"), "Change"),
+                      (col("PriceChanges", "from_price"), "From"), (col("PriceChanges", "to_price"), "To"),
+                      (col("PriceChanges", "change_pct"), "%")]},
+          heading="Price changes", sort=(col("PriceChanges", "date"), "Descending"))
+    p.add("tableEx", 910, 454, 360, 256,
+          {"Values": [(col("OfferHistory", "observed_at"), "Seen"), (col("OfferHistory", "offer_label"), "Offer / campaign"),
+                      (col("OfferHistory", "offer_to"), "Planned end"), (col("OfferHistory", "offer_ended"), "Ended")]},
+          heading="Offer details over time", sort=(col("OfferHistory", "observed_at"), "Descending"))
+    return pages
 
 
 def colour_by(measure_name, colour_measure, prop="backColor"):
@@ -728,7 +937,8 @@ def build_pages() -> list[Page]:
           {"Values": [col("ScraperRuns", "started_at"), col("ScraperRuns", "competitor"), col("ScraperRuns", "status"),
                       col("ScraperRuns", "items_seen"), col("ScraperRuns", "items_changed"), col("ScraperRuns", "error")]},
           heading="Scraper runs", sort=(col("ScraperRuns", "started_at"), "Descending"))
-    return pages
+    # per-retailer pages (whole website, each retailer's own categories) right after the action list
+    return [pages[0]] + retailer_pages() + pages[1:]
 
 
 def build_report(pages):

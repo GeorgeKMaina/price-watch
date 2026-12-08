@@ -94,4 +94,3 @@ table ScraperRuns
 				    Typed
 
 	annotation PBI_ResultType = Table
-

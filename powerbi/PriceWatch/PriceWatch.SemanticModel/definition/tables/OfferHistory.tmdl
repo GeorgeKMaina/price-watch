@@ -1,0 +1,115 @@
+table OfferHistory
+	lineageTag: a7b7786e-a633-5dc6-874b-16dabb846b08
+
+	column retailer
+		dataType: string
+		lineageTag: a7642c07-3b32-5d3f-b7d3-b5aba25a4953
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1abd6835-5abb-5294-a905-4d0071b0a641
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 312dc895-3162-5c85-8c16-72fa75399b62
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category
+		dataType: string
+		lineageTag: 6a7a8675-7f9b-55ba-b3a6-11b6967979f5
+		summarizeBy: none
+		sourceColumn: site_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column observed_at
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 92427b0f-bed5-5061-8044-34915dc3fc9f
+		summarizeBy: none
+		sourceColumn: observed_at
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_label
+		dataType: string
+		lineageTag: 2f043afd-70b3-517f-b93f-e57356606a1d
+		summarizeBy: none
+		sourceColumn: offer_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_from
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fb094e0d-ff94-5de1-9d13-b6ec9bafac64
+		summarizeBy: none
+		sourceColumn: offer_from
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_to
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 1347a6dd-db63-51a0-850d-98936422edbe
+		summarizeBy: none
+		sourceColumn: offer_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_ended
+		dataType: boolean
+		lineageTag: e296858f-e322-5ed9-a0f9-994a00f56c21
+		summarizeBy: none
+		sourceColumn: offer_ended
+
+		annotation SummarizationSetBy = Automatic
+
+	partition OfferHistory = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_offer_history",
+				            Query = [select = "*", order = "product_id,observed_at", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"retailer", "product_id", "name", "site_category", "observed_at", "offer_label", "offer_from", "offer_to", "offer_ended"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"retailer", type text},
+				        {"product_id", Int64.Type},
+				        {"name", type text},
+				        {"site_category", type text},
+				        {"observed_at", type datetimezone},
+				        {"offer_label", type text},
+				        {"offer_from", type datetimezone},
+				        {"offer_to", type datetimezone},
+				        {"offer_ended", type logical}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

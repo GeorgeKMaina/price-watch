@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "053d6b0f3ca2535aa9b8",
+  "position": {
+    "x": 328,
+    "y": 124,
+    "z": 7000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Ending In 7 Days"
+                }
+              },
+              "queryRef": "Metrics.Shelf Ending In 7 Days",
+              "nativeQueryRef": "Shelf Ending In 7 Days",
+              "displayName": "Offers ending in 7 days"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

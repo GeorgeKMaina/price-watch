@@ -75,6 +75,14 @@ table Products
 
 		annotation SummarizationSetBy = Automatic
 
+	column site_category_4
+		dataType: string
+		lineageTag: ae619f4d-7e9b-59c3-8904-671de3a37490
+		summarizeBy: none
+		sourceColumn: site_category_4
+
+		annotation SummarizationSetBy = Automatic
+
 	column product_group
 		dataType: string
 		lineageTag: 67f7dfbc-0476-5867-8197-3a39a67b73fe
@@ -197,7 +205,7 @@ table Products
 				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
 				        each [rows]),
 				    Rows = List.Combine(Pages),
-				    Columns = {"product_id", "competitor", "sku", "name", "category", "site_category", "site_category_1", "site_category_2", "site_category_3", "product_group", "item", "key_item", "currency", "url", "first_seen", "last_seen", "days_tracked", "search_text", "item_key", "link_method", "retailer_code"},
+				    Columns = {"product_id", "competitor", "sku", "name", "category", "site_category", "site_category_1", "site_category_2", "site_category_3", "site_category_4", "product_group", "item", "key_item", "currency", "url", "first_seen", "last_seen", "days_tracked", "search_text", "item_key", "link_method", "retailer_code"},
 				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
 				    Typed = Table.TransformColumnTypes(Data, {
 				        {"product_id", Int64.Type},
@@ -209,6 +217,7 @@ table Products
 				        {"site_category_1", type text},
 				        {"site_category_2", type text},
 				        {"site_category_3", type text},
+				        {"site_category_4", type text},
 				        {"product_group", type text},
 				        {"item", type text},
 				        {"key_item", type text},
@@ -226,4 +235,3 @@ table Products
 				    Typed
 
 	annotation PBI_ResultType = Table
-

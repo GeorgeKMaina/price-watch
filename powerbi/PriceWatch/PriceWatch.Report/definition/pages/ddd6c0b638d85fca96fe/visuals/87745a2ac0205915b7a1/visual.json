@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "87745a2ac0205915b7a1",
   "position": {
     "x": 840,
     "y": 216,
     "z": 11000,
-    "height": 494,
     "width": 430,
+    "height": 494,
     "tabOrder": 11000
   },
   "visual": {
@@ -27,27 +27,7 @@
                 }
               },
               "queryRef": "Date.Date",
-              "nativeQueryRef": "Date",
-              "active": true
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "PriceChanges"
-                    }
-                  },
-                  "Property": "change_label"
-                }
-              },
-              "queryRef": "PriceChanges.change_label",
-              "nativeQueryRef": "change_label",
-              "displayName": "Change"
+              "nativeQueryRef": "Date"
             }
           ]
         },
@@ -69,9 +49,29 @@
               "displayName": "Changes"
             }
           ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PriceChanges"
+                    }
+                  },
+                  "Property": "change_label"
+                }
+              },
+              "queryRef": "PriceChanges.change_label",
+              "nativeQueryRef": "change_label",
+              "displayName": "Change"
+            }
+          ]
         }
       }
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -93,7 +93,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

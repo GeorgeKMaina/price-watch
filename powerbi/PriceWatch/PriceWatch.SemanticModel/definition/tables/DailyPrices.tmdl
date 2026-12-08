@@ -110,4 +110,3 @@ table DailyPrices
 				    Typed
 
 	annotation PBI_ResultType = Table
-

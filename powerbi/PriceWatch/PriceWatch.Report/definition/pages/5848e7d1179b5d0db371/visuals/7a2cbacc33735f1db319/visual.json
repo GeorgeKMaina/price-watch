@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "7a2cbacc33735f1db319",
   "position": {
     "x": 10,
     "y": 60,
     "z": 2000,
-    "height": 56,
     "width": 560,
+    "height": 56,
     "tabOrder": 2000
   },
   "visual": {
@@ -27,13 +27,13 @@
                 }
               },
               "queryRef": "Items.uniform_name",
-              "nativeQueryRef": "uniform_name",
-              "active": true
+              "nativeQueryRef": "uniform_name"
             }
           ]
         }
       }
     },
+    "drillFilterOtherVisuals": true,
     "objects": {
       "general": [
         {
@@ -96,7 +96,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

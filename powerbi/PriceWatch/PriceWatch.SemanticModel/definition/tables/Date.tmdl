@@ -3,7 +3,9 @@ table Date
 	dataCategory: Time
 
 	column Date
+		dataType: dateTime
 		isKey
+		isDataTypeInferred
 		formatString: dd mmm yyyy
 		lineageTag: 36576b1b-83c3-5812-a4bd-f35070ce3110
 		summarizeBy: none
@@ -14,6 +16,8 @@ table Date
 		annotation UnderlyingDateTimeDataType = Date
 
 	column Year
+		dataType: int64
+		isDataTypeInferred
 		formatString: 0
 		lineageTag: 9bf9c641-2fd8-54f3-a0c8-34ba868ebb8e
 		summarizeBy: none
@@ -22,6 +26,8 @@ table Date
 		annotation SummarizationSetBy = Automatic
 
 	column Month
+		dataType: string
+		isDataTypeInferred
 		lineageTag: 6a32a7a4-2870-5ba3-a4d2-23381b69516c
 		summarizeBy: none
 		sourceColumn: [Month]
@@ -30,6 +36,8 @@ table Date
 		annotation SummarizationSetBy = Automatic
 
 	column 'Month Sort'
+		dataType: int64
+		isDataTypeInferred
 		isHidden
 		formatString: 0
 		lineageTag: 1f457841-f188-593b-b66f-3b2d8d12eba3
@@ -39,6 +47,8 @@ table Date
 		annotation SummarizationSetBy = Automatic
 
 	column 'Week Start'
+		dataType: dateTime
+		isDataTypeInferred
 		formatString: dd mmm yyyy
 		lineageTag: d89a0020-31cb-5b13-a0b0-deffdf9ebe0f
 		summarizeBy: none
@@ -49,6 +59,8 @@ table Date
 		annotation UnderlyingDateTimeDataType = Date
 
 	column Weekday
+		dataType: string
+		isDataTypeInferred
 		lineageTag: 2aeb3028-2fb5-5820-b64d-3427924ae989
 		summarizeBy: none
 		sourceColumn: [Weekday]
@@ -57,6 +69,8 @@ table Date
 		annotation SummarizationSetBy = Automatic
 
 	column 'Weekday No'
+		dataType: int64
+		isDataTypeInferred
 		isHidden
 		formatString: 0
 		lineageTag: a9c01c6c-1343-5c0a-b656-d378caa78bbb
@@ -66,6 +80,8 @@ table Date
 		annotation SummarizationSetBy = Automatic
 
 	column 'Days Ago'
+		dataType: int64
+		isDataTypeInferred
 		formatString: 0
 		lineageTag: bb4fd2e3-7656-527b-bf51-d284e36fbb41
 		summarizeBy: none
@@ -74,6 +90,8 @@ table Date
 		annotation SummarizationSetBy = Automatic
 
 	column 'Day Label'
+		dataType: string
+		isDataTypeInferred
 		lineageTag: 05f9e24a-3b45-52ba-a2b0-d4a66890049e
 		summarizeBy: none
 		sourceColumn: [Day Label]
@@ -99,4 +117,3 @@ table Date
 				)
 
 	annotation PBI_Id = a8dec2ba5dfd585196338385f8c05057
-

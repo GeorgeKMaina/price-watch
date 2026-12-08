@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "2e96b30f9f2f5b04b382",
+  "position": {
+    "x": 1062,
+    "y": 124,
+    "z": 12000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Cheapest Per Unit"
+                }
+              },
+              "queryRef": "Metrics.Shelf Cheapest Per Unit",
+              "nativeQueryRef": "Shelf Cheapest Per Unit",
+              "displayName": "Best value (per unit)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

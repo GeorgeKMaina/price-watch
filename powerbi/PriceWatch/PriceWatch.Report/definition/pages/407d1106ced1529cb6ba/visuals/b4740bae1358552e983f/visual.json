@@ -1,0 +1,139 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b4740bae1358552e983f",
+  "position": {
+    "x": 10,
+    "y": 216,
+    "z": 12000,
+    "width": 400,
+    "height": 494,
+    "tabOrder": 12000
+  },
+  "visual": {
+    "visualType": "barChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "site_category_1"
+                }
+              },
+              "queryRef": "Products.site_category_1",
+              "nativeQueryRef": "site_category_1"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "site_category_2"
+                }
+              },
+              "queryRef": "Products.site_category_2",
+              "nativeQueryRef": "site_category_2"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "site_category_3"
+                }
+              },
+              "queryRef": "Products.site_category_3",
+              "nativeQueryRef": "site_category_3"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "site_category_4"
+                }
+              },
+              "queryRef": "Products.site_category_4",
+              "nativeQueryRef": "site_category_4"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf On Promo"
+                }
+              },
+              "queryRef": "Metrics.Shelf On Promo",
+              "nativeQueryRef": "Shelf On Promo",
+              "displayName": "On promo now"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Metrics"
+                  }
+                },
+                "Property": "Shelf On Promo"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Promos running now, by category (double-click to drill down)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

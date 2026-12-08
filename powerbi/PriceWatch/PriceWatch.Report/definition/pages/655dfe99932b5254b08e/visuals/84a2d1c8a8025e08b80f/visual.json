@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "84a2d1c8a8025e08b80f",
+  "position": {
+    "x": 642,
+    "y": 124,
+    "z": 10000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Cheapest"
+                }
+              },
+              "queryRef": "Metrics.Shelf Cheapest",
+              "nativeQueryRef": "Shelf Cheapest",
+              "displayName": "Cheapest"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

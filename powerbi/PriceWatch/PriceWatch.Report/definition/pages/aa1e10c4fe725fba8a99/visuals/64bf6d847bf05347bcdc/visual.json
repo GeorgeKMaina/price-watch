@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "64bf6d847bf05347bcdc",
   "position": {
     "x": 440,
     "y": 60,
     "z": 3000,
-    "height": 56,
     "width": 300,
+    "height": 56,
     "tabOrder": 3000
   },
   "visual": {
@@ -27,8 +27,7 @@
                 }
               },
               "queryRef": "Items.category_1",
-              "nativeQueryRef": "category_1",
-              "active": true
+              "nativeQueryRef": "category_1"
             },
             {
               "field": {
@@ -42,8 +41,7 @@
                 }
               },
               "queryRef": "Items.category_2",
-              "nativeQueryRef": "category_2",
-              "active": false
+              "nativeQueryRef": "category_2"
             },
             {
               "field": {
@@ -57,13 +55,13 @@
                 }
               },
               "queryRef": "Items.category_3",
-              "nativeQueryRef": "category_3",
-              "active": false
+              "nativeQueryRef": "category_3"
             }
           ]
         }
       }
     },
+    "drillFilterOtherVisuals": true,
     "objects": {
       "general": [
         {
@@ -126,7 +124,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

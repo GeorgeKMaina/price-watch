@@ -1,12 +1,12 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "0adbfdb4e2e45f4596ed",
   "position": {
     "x": 10,
     "y": 124,
     "z": 6000,
-    "height": 240,
     "width": 1260,
+    "height": 240,
     "tabOrder": 6000
   },
   "visual": {
@@ -27,27 +27,7 @@
                 }
               },
               "queryRef": "Date.Date",
-              "nativeQueryRef": "Date",
-              "active": true
-            }
-          ]
-        },
-        "Series": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Products"
-                    }
-                  },
-                  "Property": "competitor"
-                }
-              },
-              "queryRef": "Products.competitor",
-              "nativeQueryRef": "competitor",
-              "displayName": "Retailer"
+              "nativeQueryRef": "Date"
             }
           ]
         },
@@ -69,9 +49,29 @@
               "displayName": "Price paid (incl. promos)"
             }
           ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "competitor"
+                }
+              },
+              "queryRef": "Products.competitor",
+              "nativeQueryRef": "competitor",
+              "displayName": "Retailer"
+            }
+          ]
         }
       }
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -93,7 +93,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

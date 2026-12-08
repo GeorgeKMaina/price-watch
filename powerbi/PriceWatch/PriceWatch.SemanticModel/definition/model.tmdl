@@ -9,9 +9,7 @@ model Model
 
 annotation __PBI_TimeIntelligenceEnabled = 0
 
-annotation PBI_QueryOrder = ["SupabaseUrl","Products","Items","ItemPrices","Position","Actions","MatchReview","DailyPrices","PricePeriods","PriceChanges","Promotions","ScraperRuns"]
-
-annotation PBI_ProTooling = ["DevMode"]
+annotation PBI_QueryOrder = ["SupabaseUrl","Products","Items","ItemPrices","Position","Actions","MatchReview","DailyPrices","PricePeriods","PriceChanges","Promotions","Shelf","PackOffers","OfferHistory","ScraperRuns"]
 
 ref table Products
 ref table Items
@@ -23,9 +21,9 @@ ref table DailyPrices
 ref table PricePeriods
 ref table PriceChanges
 ref table Promotions
+ref table Shelf
+ref table PackOffers
+ref table OfferHistory
 ref table ScraperRuns
 ref table Date
 ref table Metrics
-
-ref cultureInfo en-US
-

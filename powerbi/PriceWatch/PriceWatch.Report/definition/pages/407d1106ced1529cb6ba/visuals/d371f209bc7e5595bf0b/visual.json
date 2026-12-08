@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "d371f209bc7e5595bf0b",
+  "position": {
+    "x": 858,
+    "y": 124,
+    "z": 10000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Avg Promo Length (days)"
+                }
+              },
+              "queryRef": "Metrics.Avg Promo Length (days)",
+              "nativeQueryRef": "Avg Promo Length (days)",
+              "displayName": "Average promo length (days)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

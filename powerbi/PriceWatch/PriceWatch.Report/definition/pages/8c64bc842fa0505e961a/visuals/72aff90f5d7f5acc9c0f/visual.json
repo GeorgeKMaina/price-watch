@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "72aff90f5d7f5acc9c0f",
+  "position": {
+    "x": 222,
+    "y": 124,
+    "z": 7000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Normal Price"
+                }
+              },
+              "queryRef": "Metrics.Shelf Normal Price",
+              "nativeQueryRef": "Shelf Normal Price",
+              "displayName": "Normal price (KES)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

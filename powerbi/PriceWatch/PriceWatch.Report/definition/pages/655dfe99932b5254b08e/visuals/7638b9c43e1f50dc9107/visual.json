@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "7638b9c43e1f50dc9107",
+  "position": {
+    "x": 852,
+    "y": 124,
+    "z": 11000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Dearest"
+                }
+              },
+              "queryRef": "Metrics.Shelf Dearest",
+              "nativeQueryRef": "Shelf Dearest",
+              "displayName": "Dearest"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

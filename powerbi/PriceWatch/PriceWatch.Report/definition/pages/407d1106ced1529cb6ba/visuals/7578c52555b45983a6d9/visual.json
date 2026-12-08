@@ -1,0 +1,306 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "7578c52555b45983a6d9",
+  "position": {
+    "x": 420,
+    "y": 216,
+    "z": 13000,
+    "width": 850,
+    "height": 240,
+    "tabOrder": 13000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "name"
+                }
+              },
+              "queryRef": "Shelf.name",
+              "nativeQueryRef": "name",
+              "displayName": "Product"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "normal_price"
+                }
+              },
+              "queryRef": "Shelf.normal_price",
+              "nativeQueryRef": "normal_price",
+              "displayName": "Normal"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "promo_price"
+                }
+              },
+              "queryRef": "Shelf.promo_price",
+              "nativeQueryRef": "promo_price",
+              "displayName": "Promo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "discount_pct"
+                }
+              },
+              "queryRef": "Shelf.discount_pct",
+              "nativeQueryRef": "discount_pct",
+              "displayName": "Discount %"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "promo_since"
+                }
+              },
+              "queryRef": "Shelf.promo_since",
+              "nativeQueryRef": "promo_since",
+              "displayName": "Since"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "promo_days_so_far"
+                }
+              },
+              "queryRef": "Shelf.promo_days_so_far",
+              "nativeQueryRef": "promo_days_so_far",
+              "displayName": "Days so far"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "offer_label"
+                }
+              },
+              "queryRef": "Shelf.offer_label",
+              "nativeQueryRef": "offer_label",
+              "displayName": "Offer / campaign"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "offer_ends"
+                }
+              },
+              "queryRef": "Shelf.offer_ends",
+              "nativeQueryRef": "offer_ends",
+              "displayName": "Ends"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "days_left"
+                }
+              },
+              "queryRef": "Shelf.days_left",
+              "nativeQueryRef": "days_left",
+              "displayName": "Days left"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Shelf"
+                    }
+                  },
+                  "Property": "promos_90d"
+                }
+              },
+              "queryRef": "Shelf.promos_90d",
+              "nativeQueryRef": "promos_90d",
+              "displayName": "Promos (90d)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Shelf"
+                  }
+                },
+                "Property": "discount_pct"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "objects": {
+      "values": [
+        {
+          "properties": {
+            "fontColor": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Measure": {
+                      "Expression": {
+                        "SourceRef": {
+                          "Entity": "Metrics"
+                        }
+                      },
+                      "Property": "Shelf Ours Colour"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "selector": {
+            "data": [
+              {
+                "dataViewWildcard": {
+                  "matchingOption": 1
+                }
+              }
+            ],
+            "metadata": "Shelf.name"
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'On promo now (deepest first)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "46df4cfe6baa54b0ba6e",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "Shelf"
+              }
+            },
+            "Property": "on_promo"
+          }
+        },
+        "type": "Categorical",
+        "filter": {
+          "Version": 2,
+          "From": [
+            {
+              "Name": "t",
+              "Entity": "Shelf",
+              "Type": 0
+            }
+          ],
+          "Where": [
+            {
+              "Condition": {
+                "In": {
+                  "Expressions": [
+                    {
+                      "Column": {
+                        "Expression": {
+                          "SourceRef": {
+                            "Source": "t"
+                          }
+                        },
+                        "Property": "on_promo"
+                      }
+                    }
+                  ],
+                  "Values": [
+                    [
+                      {
+                        "Literal": {
+                          "Value": "'Yes'"
+                        }
+                      }
+                    ]
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "howCreated": "User"
+      }
+    ]
+  }
+}

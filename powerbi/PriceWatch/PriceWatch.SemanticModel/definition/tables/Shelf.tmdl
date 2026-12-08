@@ -1,0 +1,388 @@
+table Shelf
+	lineageTag: 53097fca-a357-533d-a2af-166c5bf877d3
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0a873890-c842-5deb-af08-2fd31bb6b86f
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column retailer
+		dataType: string
+		lineageTag: b26fde56-34c7-537c-9d45-30e8751e11ab
+		summarizeBy: none
+		sourceColumn: retailer
+
+		annotation SummarizationSetBy = Automatic
+
+	column cat_1
+		dataType: string
+		lineageTag: 80377afc-3e89-5c7e-81d6-b77e31e39778
+		summarizeBy: none
+		sourceColumn: cat_1
+
+		annotation SummarizationSetBy = Automatic
+
+	column cat_2
+		dataType: string
+		lineageTag: e7b8f446-af7b-5bff-ae83-f9a2e8159910
+		summarizeBy: none
+		sourceColumn: cat_2
+
+		annotation SummarizationSetBy = Automatic
+
+	column cat_3
+		dataType: string
+		lineageTag: 86a75fa3-78cd-59cf-9dc0-e12bd711a603
+		summarizeBy: none
+		sourceColumn: cat_3
+
+		annotation SummarizationSetBy = Automatic
+
+	column cat_4
+		dataType: string
+		lineageTag: d67f94fc-d1d5-511d-a974-cc0afe04dc08
+		summarizeBy: none
+		sourceColumn: cat_4
+
+		annotation SummarizationSetBy = Automatic
+
+	column site_category
+		dataType: string
+		lineageTag: 6322bbb7-cf14-53ed-8172-58d4db364c17
+		summarizeBy: none
+		sourceColumn: site_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column name
+		dataType: string
+		lineageTag: 8a680c73-dcbb-5f63-a07d-e758dae18ce4
+		summarizeBy: none
+		sourceColumn: name
+
+		annotation SummarizationSetBy = Automatic
+
+	column url
+		dataType: string
+		lineageTag: a55346d9-912d-5e83-8444-c1aff12a25b4
+		summarizeBy: none
+		sourceColumn: url
+
+		annotation SummarizationSetBy = Automatic
+
+	column normal_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 350aa2f2-26a1-58af-9df8-6f120c8c4f47
+		summarizeBy: none
+		sourceColumn: normal_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_price
+		dataType: double
+		formatString: #,0
+		lineageTag: 0f857ee5-c7a1-500c-823f-0f1742441390
+		summarizeBy: none
+		sourceColumn: promo_price
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_paid
+		dataType: double
+		formatString: #,0
+		lineageTag: c63af0c9-c71f-585c-8ee1-82432a481bbf
+		summarizeBy: none
+		sourceColumn: price_paid
+
+		annotation SummarizationSetBy = Automatic
+
+	column discount_pct
+		dataType: double
+		formatString: 0
+		lineageTag: aff7de3d-935f-5b21-ab9a-1562d5f5a43e
+		summarizeBy: none
+		sourceColumn: discount_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column on_promo
+		dataType: string
+		lineageTag: c48acf16-df3b-5b21-89bb-bcd7ef5b1ce6
+		summarizeBy: none
+		sourceColumn: on_promo
+
+		annotation SummarizationSetBy = Automatic
+
+	column in_stock
+		dataType: string
+		lineageTag: 98d7b3f8-4516-5815-b09c-b6c139c14e66
+		summarizeBy: none
+		sourceColumn: in_stock
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_size
+		dataType: double
+		formatString: #,0.##
+		lineageTag: 2b84e5ad-04c2-5f9f-b0d9-483a7497ac3c
+		summarizeBy: none
+		sourceColumn: pack_size
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_unit
+		dataType: string
+		lineageTag: d2edac52-ba88-55ee-a050-ebe3d9d70683
+		summarizeBy: none
+		sourceColumn: pack_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column per_unit
+		dataType: double
+		formatString: #,0
+		lineageTag: 161023c4-4459-5507-be2e-a276b5feed6d
+		summarizeBy: none
+		sourceColumn: per_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit_label
+		dataType: string
+		lineageTag: 44c57809-e459-5a0f-942c-88d834a062b4
+		summarizeBy: none
+		sourceColumn: unit_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_label
+		dataType: string
+		lineageTag: 24f683e4-b345-5551-b6e8-c967bb3efd8f
+		summarizeBy: none
+		sourceColumn: offer_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column offer_ends
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: bb64dbd2-65eb-5276-921a-746a5497faa8
+		summarizeBy: none
+		sourceColumn: offer_ends
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column days_left
+		dataType: int64
+		formatString: 0
+		lineageTag: 05e98926-86f3-571d-98bf-285bd31e9f9b
+		summarizeBy: none
+		sourceColumn: days_left
+
+		annotation SummarizationSetBy = Automatic
+
+	column pack_offer_type
+		dataType: string
+		lineageTag: b8f7ae14-73e2-5151-b42e-2b03ced35bd4
+		summarizeBy: none
+		sourceColumn: pack_offer_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_since
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: fb7d85df-4c52-598e-911c-2073c59f245c
+		summarizeBy: none
+		sourceColumn: promo_since
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column promo_days_so_far
+		dataType: int64
+		formatString: 0
+		lineageTag: 88f320d8-6db1-5655-a455-c28799323209
+		summarizeBy: none
+		sourceColumn: promo_days_so_far
+
+		annotation SummarizationSetBy = Automatic
+
+	column promos_90d
+		dataType: int64
+		formatString: 0
+		lineageTag: 49c6ee51-f098-5d55-9623-a22a6c249ab5
+		summarizeBy: none
+		sourceColumn: promos_90d
+
+		annotation SummarizationSetBy = Automatic
+
+	column promo_days_90d
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a69fba2-7aff-5222-a647-7955016b00af
+		summarizeBy: none
+		sourceColumn: promo_days_90d
+
+		annotation SummarizationSetBy = Automatic
+
+	column last_promo_ended
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		lineageTag: 68b914de-3f30-5a1a-aa3f-c6b7d330745f
+		summarizeBy: none
+		sourceColumn: last_promo_ended
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column normal_30d_ago
+		dataType: double
+		formatString: #,0
+		lineageTag: 738cb12f-d029-5028-9433-928f1759e15f
+		summarizeBy: none
+		sourceColumn: normal_30d_ago
+
+		annotation SummarizationSetBy = Automatic
+
+	column change_30d_pct
+		dataType: double
+		formatString: 0.0
+		lineageTag: 056e777f-c2ee-5677-8586-63c34bdc1eb9
+		summarizeBy: none
+		sourceColumn: change_30d_pct
+
+		annotation SummarizationSetBy = Automatic
+
+	column ours
+		dataType: string
+		lineageTag: ee5ddf26-db4d-52fc-ac2f-57b3d0d3871d
+		summarizeBy: none
+		sourceColumn: ours
+
+		annotation SummarizationSetBy = Automatic
+
+	column supplier
+		dataType: string
+		lineageTag: 24fe21a7-d690-531a-9893-d7b4293ecbf7
+		summarizeBy: none
+		sourceColumn: supplier
+
+		annotation SummarizationSetBy = Automatic
+
+	column products_in_category
+		dataType: int64
+		formatString: 0
+		lineageTag: 2151ed69-4cf3-5aaf-a051-1d144c708bbb
+		summarizeBy: none
+		sourceColumn: products_in_category
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: b578b872-064a-5d91-9680-0a7278be3e6b
+		summarizeBy: none
+		sourceColumn: price_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column price_position
+		dataType: string
+		lineageTag: 8064ec11-335c-5b49-8768-8b788086ff69
+		summarizeBy: none
+		sourceColumn: price_position
+
+		annotation SummarizationSetBy = Automatic
+
+	column per_unit_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 2b4301cc-67c7-5c8c-904e-aea9afc43756
+		summarizeBy: none
+		sourceColumn: per_unit_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column per_unit_position
+		dataType: string
+		lineageTag: 95fe68a7-8e4a-5ab2-9722-9900209f877c
+		summarizeBy: none
+		sourceColumn: per_unit_position
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Shelf = m
+		mode: import
+		source =
+				let
+				    GetPage = (offset as number) as list =>
+				        Json.Document(Web.Contents(SupabaseUrl, [
+				            RelativePath = "rest/v1/v_shelf",
+				            Query = [select = "*", order = "product_id", offset = Text.From(offset), limit = "10000"],
+				            ApiKeyName = "apikey",
+				            Headers = [Accept = "application/json"]
+				        ])),
+				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
+				    Pages = List.Generate(
+				        () => [offset = 0, rows = GetPage(0)],
+				        each List.Count([rows]) > 0,
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
+				        each [rows]),
+				    Rows = List.Combine(Pages),
+				    Columns = {"product_id", "retailer", "cat_1", "cat_2", "cat_3", "cat_4", "site_category", "name", "url", "normal_price", "promo_price", "price_paid", "discount_pct", "on_promo", "in_stock", "pack_size", "pack_unit", "per_unit", "unit_label", "offer_label", "offer_ends", "days_left", "pack_offer_type", "promo_since", "promo_days_so_far", "promos_90d", "promo_days_90d", "last_promo_ended", "normal_30d_ago", "change_30d_pct", "ours", "supplier", "products_in_category", "price_rank", "price_position", "per_unit_rank", "per_unit_position"},
+				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
+				    Typed = Table.TransformColumnTypes(Data, {
+				        {"product_id", Int64.Type},
+				        {"retailer", type text},
+				        {"cat_1", type text},
+				        {"cat_2", type text},
+				        {"cat_3", type text},
+				        {"cat_4", type text},
+				        {"site_category", type text},
+				        {"name", type text},
+				        {"url", type text},
+				        {"normal_price", type number},
+				        {"promo_price", type number},
+				        {"price_paid", type number},
+				        {"discount_pct", type number},
+				        {"on_promo", type text},
+				        {"in_stock", type text},
+				        {"pack_size", type number},
+				        {"pack_unit", type text},
+				        {"per_unit", type number},
+				        {"unit_label", type text},
+				        {"offer_label", type text},
+				        {"offer_ends", type date},
+				        {"days_left", Int64.Type},
+				        {"pack_offer_type", type text},
+				        {"promo_since", type date},
+				        {"promo_days_so_far", Int64.Type},
+				        {"promos_90d", Int64.Type},
+				        {"promo_days_90d", Int64.Type},
+				        {"last_promo_ended", type date},
+				        {"normal_30d_ago", type number},
+				        {"change_30d_pct", type number},
+				        {"ours", type text},
+				        {"supplier", type text},
+				        {"products_in_category", Int64.Type},
+				        {"price_rank", Int64.Type},
+				        {"price_position", type text},
+				        {"per_unit_rank", Int64.Type},
+				        {"per_unit_position", type text}
+				    }, "en-US")
+				in
+				    Typed
+
+	annotation PBI_ResultType = Table

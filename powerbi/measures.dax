@@ -502,3 +502,108 @@ RETURN COUNTROWS ( FILTER ( Products, Products[last_seen] < today - 3 ) ) + 0
 
 Last Run =
 MAX ( ScraperRuns[started_at] )
+
+
+// ======================= Retailer shelf (table Shelf: today's shelf per retailer) =======================
+// One row per product listed now, in the retailer's own categories. Pick ONE retailer first:
+// each retailer has its own category tree.
+
+Shelf Products =
+COUNTROWS ( Shelf ) + 0
+
+Shelf On Promo =
+CALCULATE ( COUNTROWS ( Shelf ), Shelf[on_promo] = "Yes" ) + 0
+
+Shelf On Promo % =
+DIVIDE ( [Shelf On Promo], [Shelf Products] )
+
+Shelf Avg Discount % =
+CALCULATE ( AVERAGE ( Shelf[discount_pct] ), Shelf[on_promo] = "Yes" ) / 100
+
+Shelf Deepest Discount % =
+MAX ( Shelf[discount_pct] ) / 100
+
+Shelf Median Price =
+MEDIAN ( Shelf[price_paid] )
+
+Shelf Price Paid =
+MIN ( Shelf[price_paid] )
+
+Shelf Normal Price =
+MIN ( Shelf[normal_price] )
+
+// "KES 45 · Nestle Cerelac Wheat 25G Sachet": the cheapest product in the selection
+Shelf Cheapest =
+VAR lo = MIN ( Shelf[price_paid] )
+VAR names = CALCULATETABLE ( VALUES ( Shelf[name] ), Shelf[price_paid] = lo )
+RETURN
+    IF ( NOT ISBLANK ( lo ),
+        "KES " & FORMAT ( lo, "#,0" ) & " · " & CONCATENATEX ( TOPN ( 1, names, Shelf[name], ASC ), Shelf[name] ) )
+
+Shelf Dearest =
+VAR hi = MAX ( Shelf[price_paid] )
+VAR names = CALCULATETABLE ( VALUES ( Shelf[name] ), Shelf[price_paid] = hi )
+RETURN
+    IF ( NOT ISBLANK ( hi ),
+        "KES " & FORMAT ( hi, "#,0" ) & " · " & CONCATENATEX ( TOPN ( 1, names, Shelf[name], ASC ), Shelf[name] ) )
+
+// Cheapest per kg / litre / piece (compare within one unit: kg with kg)
+Shelf Cheapest Per Unit =
+VAR unit = CALCULATE ( MAX ( Shelf[unit_label] ), Shelf[unit_label] = "per kg" )
+VAR u = IF ( NOT ISBLANK ( unit ), unit, CALCULATE ( MAX ( Shelf[unit_label] ), NOT ISBLANK ( Shelf[per_unit] ) ) )
+VAR lo = CALCULATE ( MIN ( Shelf[per_unit] ), Shelf[unit_label] = u )
+VAR names = CALCULATETABLE ( VALUES ( Shelf[name] ), Shelf[unit_label] = u, Shelf[per_unit] = lo )
+RETURN
+    IF ( NOT ISBLANK ( lo ),
+        "KES " & FORMAT ( lo, "#,0" ) & " " & u & " · " & CONCATENATEX ( TOPN ( 1, names, Shelf[name], ASC ), Shelf[name] ) )
+
+// "#3 of 45 (1 = cheapest)" for one product
+Shelf Place In Category =
+IF ( HASONEVALUE ( Shelf[product_id] ),
+    "#" & MIN ( Shelf[price_rank] ) & " of " & MIN ( Shelf[products_in_category] ) & " (1 = cheapest)" )
+
+Shelf With Offer =
+CALCULATE ( COUNTROWS ( Shelf ), NOT ISBLANK ( Shelf[offer_label] ) ) + 0
+
+Shelf Ending In 7 Days =
+CALCULATE ( COUNTROWS ( Shelf ), Shelf[days_left] >= 0, Shelf[days_left] <= 7 ) + 0
+
+Shelf Pack Offers =
+CALCULATE ( COUNTROWS ( Shelf ), NOT ISBLANK ( Shelf[pack_offer_type] ) ) + 0
+
+Shelf Our Products =
+CALCULATE ( COUNTROWS ( Shelf ), Shelf[ours] = "Ours" ) + 0
+
+Shelf Price Rises 30d =
+CALCULATE ( COUNTROWS ( Shelf ), Shelf[change_30d_pct] > 0 ) + 0
+
+Shelf Promo Days 90d =
+SUM ( Shelf[promo_days_90d] ) + 0
+
+// Table colours: green = cheapest in its category, red = dearest
+Shelf Row Colour =
+SWITCH ( SELECTEDVALUE ( Shelf[price_position] ), "Cheapest", "#D9EFD5", "Dearest", "#F8D7D7" )
+
+Shelf Per Unit Colour =
+VAR p = SELECTEDVALUE ( Shelf[per_unit_position] )
+RETURN SWITCH ( TRUE (), LEFT ( p, 8 ) = "Cheapest", "#D9EFD5", LEFT ( p, 7 ) = "Dearest", "#F8D7D7" )
+
+// Bold our own products in the shelf tables
+Shelf Ours Colour =
+IF ( SELECTEDVALUE ( Shelf[ours] ) = "Ours", "#1F6F3F" )
+
+// Promos whose start we saw in the last 30 days
+Promos Started 30d =
+CALCULATE (
+    COUNTROWS ( Promotions ),
+    Promotions[start_date] >= TODAY () - 29,
+    Promotions[started_before_tracking] = "No",
+    REMOVEFILTERS ( 'Date' )
+) + 0
+
+Pack Offers Listed =
+CALCULATE ( COUNTROWS ( PackOffers ), PackOffers[listed_now] = TRUE () ) + 0
+
+// Pack offers no longer on the site (the deal ended or the pack was delisted)
+Pack Offers Gone =
+CALCULATE ( COUNTROWS ( PackOffers ), PackOffers[listed_now] = FALSE () ) + 0

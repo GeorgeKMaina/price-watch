@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "f136b791706d59d3bc68",
+  "position": {
+    "x": 646,
+    "y": 124,
+    "z": 9000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Promos Started 30d"
+                }
+              },
+              "queryRef": "Metrics.Promos Started 30d",
+              "nativeQueryRef": "Promos Started 30d",
+              "displayName": "Promos started (30 days)"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

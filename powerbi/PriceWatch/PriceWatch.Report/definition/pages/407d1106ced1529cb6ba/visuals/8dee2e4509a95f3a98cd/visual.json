@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "8dee2e4509a95f3a98cd",
+  "position": {
+    "x": 434,
+    "y": 124,
+    "z": 8000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Shelf Avg Discount %"
+                }
+              },
+              "queryRef": "Metrics.Shelf Avg Discount %",
+              "nativeQueryRef": "Shelf Avg Discount %",
+              "displayName": "Average discount now"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

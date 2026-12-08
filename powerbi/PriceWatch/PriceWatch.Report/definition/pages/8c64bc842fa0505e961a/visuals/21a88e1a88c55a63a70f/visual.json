@@ -1,0 +1,124 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "21a88e1a88c55a63a70f",
+  "position": {
+    "x": 910,
+    "y": 454,
+    "z": 15000,
+    "width": 360,
+    "height": 256,
+    "tabOrder": 15000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "OfferHistory"
+                    }
+                  },
+                  "Property": "observed_at"
+                }
+              },
+              "queryRef": "OfferHistory.observed_at",
+              "nativeQueryRef": "observed_at",
+              "displayName": "Seen"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "OfferHistory"
+                    }
+                  },
+                  "Property": "offer_label"
+                }
+              },
+              "queryRef": "OfferHistory.offer_label",
+              "nativeQueryRef": "offer_label",
+              "displayName": "Offer / campaign"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "OfferHistory"
+                    }
+                  },
+                  "Property": "offer_to"
+                }
+              },
+              "queryRef": "OfferHistory.offer_to",
+              "nativeQueryRef": "offer_to",
+              "displayName": "Planned end"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "OfferHistory"
+                    }
+                  },
+                  "Property": "offer_ended"
+                }
+              },
+              "queryRef": "OfferHistory.offer_ended",
+              "nativeQueryRef": "offer_ended",
+              "displayName": "Ended"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "OfferHistory"
+                  }
+                },
+                "Property": "observed_at"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Offer details over time'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "52b88ee3cfae59ce96ef",
+  "position": {
+    "x": 1070,
+    "y": 124,
+    "z": 11000,
+    "width": 202,
+    "height": 84,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Avg Promo Discount %"
+                }
+              },
+              "queryRef": "Metrics.Avg Promo Discount %",
+              "nativeQueryRef": "Avg Promo Discount %",
+              "displayName": "Average promo discount"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

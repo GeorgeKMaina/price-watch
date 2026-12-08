@@ -1,0 +1,39 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
+  "name": "b67c56884a465381a5a2",
+  "position": {
+    "x": 964,
+    "y": 124,
+    "z": 9000,
+    "width": 308,
+    "height": 84,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Metrics"
+                    }
+                  },
+                  "Property": "Pack Offers Gone"
+                }
+              },
+              "queryRef": "Metrics.Pack Offers Gone",
+              "nativeQueryRef": "Pack Offers Gone",
+              "displayName": "Pack deals gone"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

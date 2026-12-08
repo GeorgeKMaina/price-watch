@@ -1,37 +1,18 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.14.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.0.0/schema.json",
   "name": "1c2a48ae72995968b4bc",
   "position": {
     "x": 10,
     "y": 180,
     "z": 12000,
-    "height": 530,
     "width": 760,
+    "height": 530,
     "tabOrder": 12000
   },
   "visual": {
     "visualType": "pivotTable",
     "query": {
       "queryState": {
-        "Columns": {
-          "projections": [
-            {
-              "field": {
-                "Column": {
-                  "Expression": {
-                    "SourceRef": {
-                      "Entity": "Products"
-                    }
-                  },
-                  "Property": "competitor"
-                }
-              },
-              "queryRef": "Products.competitor",
-              "nativeQueryRef": "competitor",
-              "active": true
-            }
-          ]
-        },
         "Rows": {
           "projections": [
             {
@@ -46,8 +27,7 @@
                 }
               },
               "queryRef": "Products.site_category_1",
-              "nativeQueryRef": "site_category_1",
-              "active": true
+              "nativeQueryRef": "site_category_1"
             },
             {
               "field": {
@@ -61,8 +41,7 @@
                 }
               },
               "queryRef": "Products.site_category_2",
-              "nativeQueryRef": "site_category_2",
-              "active": false
+              "nativeQueryRef": "site_category_2"
             },
             {
               "field": {
@@ -76,8 +55,25 @@
                 }
               },
               "queryRef": "Products.site_category_3",
-              "nativeQueryRef": "site_category_3",
-              "active": false
+              "nativeQueryRef": "site_category_3"
+            }
+          ]
+        },
+        "Columns": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "Products"
+                    }
+                  },
+                  "Property": "competitor"
+                }
+              },
+              "queryRef": "Products.competitor",
+              "nativeQueryRef": "competitor"
             }
           ]
         },
@@ -101,6 +97,7 @@
         }
       }
     },
+    "drillFilterOtherVisuals": true,
     "visualContainerObjects": {
       "title": [
         {
@@ -122,7 +119,6 @@
           }
         }
       ]
-    },
-    "drillFilterOtherVisuals": true
+    }
   }
 }

@@ -197,6 +197,57 @@ CREATE TABLE IF NOT EXISTS match_review (
     PRIMARY KEY (retailer, retailer_code, rank)
 );
 
+-- Pack size read from each website product's name (for price per kg / litre / piece).
+-- Filled by `python -m pricewatch.refresh`; re-read when a product's name changes.
+CREATE TABLE IF NOT EXISTS product_sizes (
+    product_id  BIGINT PRIMARY KEY REFERENCES products(id) ON DELETE CASCADE,
+    name        TEXT,                -- the name the size was read from
+    pack_size   NUMERIC(12,2),       -- grams, millilitres or pieces
+    pack_unit   TEXT                 -- 'g', 'ml', 'pc' (NULL = no size in the name)
+);
+
+-- Today's shelf at each retailer: one row per product listed now, with its price, its place in
+-- the retailer's own category (cheapest / dearest), offer details and promo record.
+-- Rebuilt after every crawl from sql/shelf.sql (by `python -m pricewatch.refresh`).
+CREATE TABLE IF NOT EXISTS shelf_now (
+    product_id            BIGINT PRIMARY KEY,
+    retailer              TEXT,
+    cat_1 TEXT, cat_2 TEXT, cat_3 TEXT, cat_4 TEXT,
+    site_category         TEXT,
+    name                  TEXT,
+    url                   TEXT,
+    normal_price          NUMERIC(12,2),
+    promo_price           NUMERIC(12,2),
+    price_paid            NUMERIC(12,2),
+    discount_pct          NUMERIC(6,1),
+    on_promo              TEXT,
+    in_stock              TEXT,
+    pack_size             NUMERIC(12,2),
+    pack_unit             TEXT,
+    per_unit              NUMERIC(12,1),
+    unit_label            TEXT,
+    offer_label           TEXT,
+    offer_ends            DATE,
+    days_left             INTEGER,
+    pack_offer_type       TEXT,
+    promo_since           DATE,
+    promo_days_so_far     INTEGER,
+    promos_90d            INTEGER,
+    promo_days_90d        INTEGER,
+    last_promo_ended      DATE,
+    normal_30d_ago        NUMERIC(12,2),
+    change_30d_pct        NUMERIC(6,1),
+    ours                  TEXT,
+    supplier              TEXT,
+    products_in_category  INTEGER,
+    price_rank            INTEGER,
+    price_position        TEXT,
+    per_unit_rank         INTEGER,
+    per_unit_position     TEXT
+);
+ALTER TABLE product_sizes ENABLE ROW LEVEL SECURITY;
+ALTER TABLE shelf_now ENABLE ROW LEVEL SECURITY;
+
 ALTER TABLE items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE retailer_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE product_links ENABLE ROW LEVEL SECURITY;
@@ -214,7 +265,7 @@ ALTER TABLE report_settings ENABLE ROW LEVEL SECURITY;
 -- ================================ VIEWS FOR POWER BI ================================
 DROP VIEW IF EXISTS v_products, v_price_changes, v_promotions, v_scraper_runs, v_price_periods,
                     v_items, v_match_review, v_item_prices, v_position, v_actions,
-                    v_offers, v_offer_history, v_pack_offers CASCADE;
+                    v_offers, v_offer_history, v_pack_offers, v_shelf CASCADE;
 -- (v_daily_prices is a stored table built from v_daily_prices_live; it is never dropped here,
 --  so Power BI keeps its data while the crawlers run. Older versions had it as a plain view.)
 DO $$
@@ -237,6 +288,7 @@ SELECT
     NULLIF(split_part(p.site_category, ' > ', 1), '')        AS site_category_1,
     NULLIF(split_part(p.site_category, ' > ', 2), '')        AS site_category_2,
     NULLIF(split_part(p.site_category, ' > ', 3), '')        AS site_category_3,
+    NULLIF(split_part(p.site_category, ' > ', 4), '')        AS site_category_4,
     p.product_group,
     COALESCE(p.product_group, p.name)                        AS item,
     CASE WHEN p.key_item THEN 'Yes' ELSE 'No' END            AS key_item,
@@ -439,8 +491,17 @@ SELECT
     CASE WHEN f.max_discount_pct < 10 THEN '1. Under 10%'
          WHEN f.max_discount_pct < 20 THEN '2. 10–20%'
          WHEN f.max_discount_pct < 30 THEN '3. 20–30%'
-         ELSE '4. 30%+' END                                  AS discount_band
-FROM f;
+         ELSE '4. 30%+' END                                  AS discount_band,
+    -- the campaign / offer section seen while the promo ran (offer details are recorded from Dec 2026)
+    ol.offer_label
+FROM f
+LEFT JOIN LATERAL (
+    SELECT o.offer_label FROM offers o
+    WHERE o.product_id = f.product_id AND o.offer_label IS NOT NULL
+      AND o.observed_at >= f.start_at - interval '1 day'
+      AND o.observed_at <  COALESCE(f.ended_at, now() + interval '1 day')
+    ORDER BY o.observed_at DESC, o.id DESC LIMIT 1
+) ol ON true;
 
 CREATE VIEW v_scraper_runs AS
 SELECT competitor, started_at, finished_at, status, items_seen, items_changed, error
@@ -508,6 +569,9 @@ SELECT product_id, retailer, name, site_category, pack_offer_type, first_seen, l
        (last_seen > now() - interval '3 days') AS listed_now
 FROM c WHERE pack_offer_type IS NOT NULL;
 
+-- Today's shelf per retailer (stored table, rebuilt after each crawl by sql/shelf.sql).
+CREATE VIEW v_shelf AS SELECT * FROM shelf_now;
+
 -- Read-only access for Power BI through Supabase's API (the "anon" key): reporting views only.
 DO $$
 BEGIN
@@ -515,13 +579,15 @@ BEGIN
         -- Supabase grants its API roles access to new tables by default: take that away from the raw
         -- tables, so the public key can read the reporting views and nothing else.
         REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
-                      items, retailer_items, product_links, match_review, item_prices_now, price_position, actions FROM anon;
+                      items, retailer_items, product_links, match_review, item_prices_now, price_position, actions,
+                      product_sizes, shelf_now FROM anon;
         GRANT SELECT ON v_products, v_daily_prices, v_price_periods, v_price_changes, v_promotions, v_scraper_runs,
                         v_items, v_match_review, v_item_prices, v_position, v_actions,
-                        v_offers, v_offer_history, v_pack_offers TO anon;
+                        v_offers, v_offer_history, v_pack_offers, v_shelf TO anon;
     END IF;
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
         REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
-                      items, retailer_items, product_links, match_review, item_prices_now, price_position, actions FROM authenticated;
+                      items, retailer_items, product_links, match_review, item_prices_now, price_position, actions,
+                      product_sizes, shelf_now FROM authenticated;
     END IF;
 END $$;

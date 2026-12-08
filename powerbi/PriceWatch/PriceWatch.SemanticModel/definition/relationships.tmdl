@@ -30,6 +30,18 @@ relationship d281865e-bb29-5558-acab-fa9ef9d5da73
 	fromColumn: Promotions.product_id
 	toColumn: Products.product_id
 
+relationship e69ba250-035e-5660-8e44-99e865cffa45
+	fromColumn: Shelf.product_id
+	toColumn: Products.product_id
+
+relationship fbc80229-c967-501d-9baa-73a0e23b61d8
+	fromColumn: PackOffers.product_id
+	toColumn: Products.product_id
+
+relationship 0e4fd9d3-900c-55b4-85c9-da3956683702
+	fromColumn: OfferHistory.product_id
+	toColumn: Products.product_id
+
 relationship bde27caf-f876-5480-a08d-2e2974a7c053
 	fromColumn: DailyPrices.date
 	toColumn: Date.Date
@@ -41,4 +53,3 @@ relationship 563f047d-ff18-5c09-9fe4-17e5839f0ba8
 relationship 598adbae-fb98-5cb1-992c-fcf2909c1cd8
 	fromColumn: Promotions.start_date
 	toColumn: Date.Date
-
