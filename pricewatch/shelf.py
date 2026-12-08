@@ -55,7 +55,30 @@ def update_sizes(conn) -> int:
     return len(rows)
 
 
+def _columns(cur, rel: str) -> list:
+    cur.execute("""SELECT array_agg(attname::text ORDER BY attnum) FROM pg_attribute
+                   WHERE attrelid = %s::regclass AND attnum > 0 AND NOT attisdropped""", (rel,))
+    return cur.fetchone()[0]
+
+
+def refresh_promotions(conn) -> int:
+    """Stored copy of the promo episodes (promotions_now, read as v_promotions)."""
+    with conn.cursor() as cur:
+        if _columns(cur, "promotions_now") != _columns(cur, "v_promotions_live"):
+            cur.execute("DROP TABLE promotions_now CASCADE")   # definition changed: recreate to match
+            conn.commit()
+            db.apply_schema(conn)
+    with conn.cursor() as cur:
+        cur.execute("SET statement_timeout = '15min'")
+        cur.execute("DELETE FROM promotions_now")
+        cur.execute("INSERT INTO promotions_now SELECT * FROM v_promotions_live")
+        n = cur.rowcount
+    conn.commit()
+    return n
+
+
 def rebuild(conn) -> int:
+    refresh_promotions(conn)
     with conn.cursor() as cur:
         cur.execute("SET statement_timeout = '15min'")
         cur.execute((db.ROOT / "sql" / "shelf.sql").read_text(encoding="utf-8"))

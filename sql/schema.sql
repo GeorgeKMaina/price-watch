@@ -263,7 +263,7 @@ ALTER TABLE report_settings ENABLE ROW LEVEL SECURITY;
 
 
 -- ================================ VIEWS FOR POWER BI ================================
-DROP VIEW IF EXISTS v_products, v_price_changes, v_promotions, v_scraper_runs, v_price_periods,
+DROP VIEW IF EXISTS v_products, v_price_changes, v_promotions, v_promotions_live, v_scraper_runs, v_price_periods,
                     v_items, v_match_review, v_item_prices, v_position, v_actions,
                     v_offers, v_offer_history, v_pack_offers, v_shelf CASCADE;
 -- (v_daily_prices is a stored table built from v_daily_prices_live; it is never dropped here,
@@ -433,7 +433,9 @@ SELECT
 FROM c CROSS JOIN s;
 
 -- One row per promo episode (consecutive observations with a promo price).
-CREATE VIEW v_promotions AS
+-- (computed live here; Power BI reads the stored copy v_promotions below, rebuilt after each crawl,
+--  because Supabase's API allows read-only queries only 3 seconds)
+CREATE VIEW v_promotions_live AS
 WITH s AS (SELECT timezone FROM report_settings),
 o AS (
     SELECT x.product_id, x.observed_at, x.normal_price, x.promo_price,
@@ -502,6 +504,12 @@ LEFT JOIN LATERAL (
       AND o.observed_at <  COALESCE(f.ended_at, now() + interval '1 day')
     ORDER BY o.observed_at DESC, o.id DESC LIMIT 1
 ) ol ON true;
+
+-- Stored copy of the promo episodes, rebuilt by `python -m pricewatch.refresh` (pricewatch/shelf.py).
+-- If v_promotions_live's columns change, the refresh recreates this table to match.
+CREATE TABLE IF NOT EXISTS promotions_now AS SELECT * FROM v_promotions_live WITH NO DATA;
+ALTER TABLE promotions_now ENABLE ROW LEVEL SECURITY;
+CREATE VIEW v_promotions AS SELECT * FROM promotions_now;
 
 CREATE VIEW v_scraper_runs AS
 SELECT competitor, started_at, finished_at, status, items_seen, items_changed, error
@@ -580,7 +588,7 @@ BEGIN
         -- tables, so the public key can read the reporting views and nothing else.
         REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
                       items, retailer_items, product_links, match_review, item_prices_now, price_position, actions,
-                      product_sizes, shelf_now FROM anon;
+                      product_sizes, shelf_now, promotions_now FROM anon;
         GRANT SELECT ON v_products, v_daily_prices, v_price_periods, v_price_changes, v_promotions, v_scraper_runs,
                         v_items, v_match_review, v_item_prices, v_position, v_actions,
                         v_offers, v_offer_history, v_pack_offers, v_shelf TO anon;
@@ -588,6 +596,6 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
         REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
                       items, retailer_items, product_links, match_review, item_prices_now, price_position, actions,
-                      product_sizes, shelf_now FROM authenticated;
+                      product_sizes, shelf_now, promotions_now FROM authenticated;
     END IF;
 END $$;
