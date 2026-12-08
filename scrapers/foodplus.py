@@ -69,19 +69,17 @@ def _offer_sections() -> dict | None:
     try:
         for label, url in OFFER_SECTIONS:
             seen: set = set()
+            prev: list = []
             for page in range(1, MAX_PAGES + 1):
                 soup = BeautifulSoup(get(_with_params(url, p=page)).text, "html.parser")
-                new = 0
-                for card in soup.select("li.product-item"):
-                    form = card.select_one("[data-product-sku]")
-                    if not form or form["data-product-sku"] in seen:
-                        continue
-                    seen.add(form["data-product-sku"])
-                    found.setdefault(form["data-product-sku"], label)
-                    new += 1
+                page_skus = _skus(soup.select("li.product-item"))
+                for sku in page_skus:
+                    seen.add(sku)
+                    found.setdefault(sku, label)
                 time.sleep(PAUSE_SECONDS)
-                if new == 0 or not soup.select_one(".pages-item-next, a.next"):
+                if _last_page(soup, page_skus, prev):
                     break
+                prev = page_skus
             print(f"    offer section {label}: {len(seen)} products", flush=True)
     except Exception as e:  # noqa: BLE001 - prices still get collected; offers marked unknown
         print(f"    note: couldn't read Foodplus offer sections ({e}); offer details skipped this run")
@@ -128,12 +126,24 @@ def discover_categories() -> list[tuple[str, str]]:
     return [(label(p), f"{BASE}/{p}.html") for p in leaves]
 
 
+def _last_page(soup, page_skus: list, prev_skus: list) -> bool:
+    """End of a listing: no "next page" link, or Magento repeating the previous page.
+    (Pages can hold few or even no visible products since Dec 2026, when Foodplus started hiding
+    unavailable items after splitting the listing into pages, so "nothing new on this page" is
+    NOT the end.)"""
+    return not soup.select_one(".pages-item-next, a.next") or (page_skus and page_skus == prev_skus)
+
+
+def _skus(cards) -> list:
+    return [f["data-product-sku"] for c in cards if (f := c.select_one("[data-product-sku]"))]
+
+
 def scrape_category(url: str, category: str | None, site_category: str | None = None, seen: set | None = None):
     seen = set() if seen is None else seen   # shared across categories in a full crawl: each product once
+    prev: list = []
     for page in range(1, MAX_PAGES + 1):
         soup = BeautifulSoup(get(_with_params(url, p=page)).text, "html.parser")
         cards = soup.select("li.product-item")
-        new = 0
         for card in cards:
             form = card.select_one("[data-product-sku]")
             link = card.select_one("a.product-item-link")
@@ -143,7 +153,6 @@ def scrape_category(url: str, category: str | None, site_category: str | None = 
             if sku in seen:
                 continue  # Magento repeats the last page when you ask past the end
             seen.add(sku)
-            new += 1
             normal, promo = _prices(card.select_one(".price-box"))
             yield {
                 **_offer(card, sku),
@@ -158,9 +167,10 @@ def scrape_category(url: str, category: str | None, site_category: str | None = 
                 "category": category,
                 "site_category": site_category,
             }
-        # stop when a page adds nothing new or there's no "next page" link
-        if new == 0 or not soup.select_one(".pages-item-next, a.next"):
+        page_skus = _skus(cards)
+        if _last_page(soup, page_skus, prev):
             break
+        prev = page_skus
         time.sleep(PAUSE_SECONDS)
 
 
