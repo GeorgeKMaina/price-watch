@@ -1011,12 +1011,20 @@ def build_report(pages):
 
 def main():
     if OUT.exists():
-        # keep Power BI's local cache/settings (.pbi folders) out of the way: rebuild everything else
-        for child in OUT.iterdir():
-            if child.is_dir():
-                shutil.rmtree(child)
-            else:
-                child.unlink()
+        # rebuild everything EXCEPT Power BI's local data cache and settings (the .pbi folders), so the
+        # report still has its data when reopened (an empty model also trips a Power BI Desktop bug:
+        # "Object reference not set" from its missing-data warning)
+        def clear(folder: Path):
+            for child in folder.iterdir():
+                if child.name == ".pbi":
+                    continue
+                if child.is_dir():
+                    clear(child)
+                    if not any(child.iterdir()):
+                        child.rmdir()
+                else:
+                    child.unlink()
+        clear(OUT)
     OUT.mkdir(parents=True, exist_ok=True)
     measures = build_model()
     pages = build_pages()
