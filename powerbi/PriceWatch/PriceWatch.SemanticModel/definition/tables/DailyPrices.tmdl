@@ -80,20 +80,23 @@ table DailyPrices
 		mode: import
 		source =
 				let
-				    GetPage = (offset as number) as list =>
+				    Get = (q as record) as list =>
 				        Json.Document(Web.Contents(SupabaseUrl, [
-				            RelativePath = "rest/v1/v_daily_prices",
-				            Query = [select = "*", order = "product_id,date", offset = Text.From(offset), limit = "10000"],
-				            ApiKeyName = "apikey",
-				            Headers = [Accept = "application/json"]
-				        ])),
-				    // keep asking for the next page until one comes back empty (works whatever Supabase's Max rows is)
-				    Pages = List.Generate(
-				        () => [offset = 0, rows = GetPage(0)],
+				            RelativePath = "rest/v1/v_daily_prices", Query = q,
+				            ApiKeyName = "apikey", Headers = [Accept = "application/json"]])),
+				    GetPage = (day as text, offset as number) as list =>
+				        Get([select = "*", #"date" = "eq." & day, order = "product_id", offset = Text.From(offset), limit = "10000"]),
+				    GetDay = (day as text) as list => List.Combine(List.Generate(
+				        () => [offset = 0, rows = GetPage(day, 0)],
 				        each List.Count([rows]) > 0,
-				        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],
-				        each [rows]),
-				    Rows = List.Combine(Pages),
+				        each [offset = [offset] + List.Count([rows]), rows = GetPage(day, [offset] + List.Count([rows]))],
+				        each [rows])),
+				    First = Get([select = "date", order = "date", limit = "1"]),
+				    Today = Date.From(DateTimeZone.SwitchZone(DateTimeZone.UtcNow(), 3)),
+				    FirstDay = if List.IsEmpty(First) then Today else Date.FromText(First{0}[date]),
+				    Days = List.Transform({0 .. Duration.Days(Today - FirstDay) + 1},
+				        each Date.ToText(Date.AddDays(FirstDay, _), "yyyy-MM-dd")),
+				    Rows = List.Combine(List.Transform(Days, GetDay)),
 				    Columns = {"product_id", "date", "normal_price", "promo_price", "effective_price", "on_promo", "promo_discount_pct", "in_stock"},
 				    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),
 				    Typed = Table.TransformColumnTypes(Data, {

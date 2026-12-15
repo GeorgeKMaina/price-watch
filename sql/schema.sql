@@ -265,7 +265,7 @@ ALTER TABLE report_settings ENABLE ROW LEVEL SECURITY;
 -- ================================ VIEWS FOR POWER BI ================================
 DROP VIEW IF EXISTS v_products, v_price_changes, v_promotions, v_promotions_live, v_scraper_runs, v_price_periods,
                     v_items, v_match_review, v_item_prices, v_position, v_actions,
-                    v_offers, v_offer_history, v_pack_offers, v_shelf CASCADE;
+                    v_offers, v_offer_history, v_pack_offers, v_pack_offers_live, v_shelf CASCADE;
 -- (v_daily_prices is a stored table built from v_daily_prices_live; it is never dropped here,
 --  so Power BI keeps its data while the crawlers run. Older versions had it as a plain view.)
 DO $$
@@ -364,6 +364,8 @@ CROSS JOIN LATERAL (
 --   python -m pricewatch.refresh --rebuild
 CREATE MATERIALIZED VIEW IF NOT EXISTS v_daily_prices AS SELECT * FROM v_daily_prices_live WITH NO DATA;
 CREATE UNIQUE INDEX IF NOT EXISTS idx_v_daily_prices ON v_daily_prices (product_id, date);
+-- Power BI reads it one day at a time (date = D, ordered by product)
+CREATE INDEX IF NOT EXISTS idx_v_daily_prices_day ON v_daily_prices (date, product_id);
 
 -- Full price history, compact: one row per period during which a product's price stayed the same.
 -- Power BI draws price-evolution lines over ANY date range from this (measures "... On Date"),
@@ -545,7 +547,7 @@ WHERE offer_label IS NOT NULL OR offer_from IS NOT NULL OR offer_to IS NOT NULL;
 -- Offers built into the product itself, read from its name: "3+1 FREE", "+50% Extra",
 -- "1Kg+400G Banded", "Shampoo + Conditioner", "Save 140". first_seen / last_seen = when the
 -- pack appeared on and left the site.
-CREATE VIEW v_pack_offers AS
+CREATE VIEW v_pack_offers_live AS
 WITH t AS (
     SELECT p.id AS product_id, p.competitor AS retailer, p.name, p.site_category, p.first_seen, p.last_seen,
            upper(p.name) AS n
@@ -577,6 +579,12 @@ SELECT product_id, retailer, name, site_category, pack_offer_type, first_seen, l
        (last_seen > now() - interval '3 days') AS listed_now
 FROM c WHERE pack_offer_type IS NOT NULL;
 
+-- Stored copy for Power BI (reading every product name takes too long for the API's 3 seconds),
+-- rebuilt by `python -m pricewatch.refresh` (pricewatch/shelf.py).
+CREATE TABLE IF NOT EXISTS pack_offers_now AS SELECT * FROM v_pack_offers_live WITH NO DATA;
+ALTER TABLE pack_offers_now ENABLE ROW LEVEL SECURITY;
+CREATE VIEW v_pack_offers AS SELECT * FROM pack_offers_now;
+
 -- Today's shelf per retailer (stored table, rebuilt after each crawl by sql/shelf.sql).
 CREATE VIEW v_shelf AS SELECT * FROM shelf_now;
 
@@ -588,7 +596,7 @@ BEGIN
         -- tables, so the public key can read the reporting views and nothing else.
         REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
                       items, retailer_items, product_links, match_review, item_prices_now, price_position, actions,
-                      product_sizes, shelf_now, promotions_now FROM anon;
+                      product_sizes, shelf_now, promotions_now, pack_offers_now FROM anon;
         GRANT SELECT ON v_products, v_daily_prices, v_price_periods, v_price_changes, v_promotions, v_scraper_runs,
                         v_items, v_match_review, v_item_prices, v_position, v_actions,
                         v_offers, v_offer_history, v_pack_offers, v_shelf TO anon;
@@ -596,6 +604,6 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'authenticated') THEN
         REVOKE ALL ON products, prices, offers, runs, report_settings, v_daily_prices_live,
                       items, retailer_items, product_links, match_review, item_prices_now, price_position, actions,
-                      product_sizes, shelf_now, promotions_now FROM authenticated;
+                      product_sizes, shelf_now, promotions_now, pack_offers_now FROM authenticated;
     END IF;
 END $$;

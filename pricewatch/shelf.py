@@ -61,24 +61,27 @@ def _columns(cur, rel: str) -> list:
     return cur.fetchone()[0]
 
 
-def refresh_promotions(conn) -> int:
-    """Stored copy of the promo episodes (promotions_now, read as v_promotions)."""
-    with conn.cursor() as cur:
-        if _columns(cur, "promotions_now") != _columns(cur, "v_promotions_live"):
-            cur.execute("DROP TABLE promotions_now CASCADE")   # definition changed: recreate to match
-            conn.commit()
-            db.apply_schema(conn)
-    with conn.cursor() as cur:
-        cur.execute("SET statement_timeout = '15min'")
-        cur.execute("DELETE FROM promotions_now")
-        cur.execute("INSERT INTO promotions_now SELECT * FROM v_promotions_live")
-        n = cur.rowcount
-    conn.commit()
-    return n
+STORED = [("promotions_now", "v_promotions_live"),   # promo episodes (read as v_promotions)
+          ("pack_offers_now", "v_pack_offers_live")]  # pack deals from product names (read as v_pack_offers)
+
+
+def refresh_stored(conn) -> None:
+    """Stored copies of slow views, so Power BI's reads stay within Supabase's 3-second API limit."""
+    for table, live in STORED:
+        with conn.cursor() as cur:
+            if _columns(cur, table) != _columns(cur, live):
+                cur.execute(f"DROP TABLE {table} CASCADE")   # definition changed: recreate to match
+                conn.commit()
+                db.apply_schema(conn)
+        with conn.cursor() as cur:
+            cur.execute("SET statement_timeout = '15min'")
+            cur.execute(f"DELETE FROM {table}")
+            cur.execute(f"INSERT INTO {table} SELECT * FROM {live}")
+        conn.commit()
 
 
 def rebuild(conn) -> int:
-    refresh_promotions(conn)
+    refresh_stored(conn)
     with conn.cursor() as cur:
         cur.execute("SET statement_timeout = '15min'")
         cur.execute((db.ROOT / "sql" / "shelf.sql").read_text(encoding="utf-8"))

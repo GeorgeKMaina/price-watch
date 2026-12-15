@@ -207,6 +207,7 @@ ORDER_BY = {"v_products": "product_id", "v_daily_prices": "product_id,date", "v_
             "v_items": "item_key", "v_match_review": "retailer,retailer_code,rank",
             "v_item_prices": "item_key,retailer", "v_position": "item_key,retailer", "v_actions": "priority,action_id",
             "v_shelf": "product_id", "v_pack_offers": "product_id", "v_offer_history": "product_id,observed_at"}
+BY_DAY = {"v_daily_prices"}   # read one day at a time (see m_source)
 
 
 def m_source(view: str, cols) -> str:
@@ -217,6 +218,39 @@ def m_source(view: str, cols) -> str:
     """
     types = ",\n".join(f'        {{"{c}", {mt}}}' for c, _, mt, *_ in cols)
     names = ", ".join(f'"{c}"' for c, *_ in cols)
+    tail = (
+        f"    Columns = {{{names}}},\n"
+        "    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),\n"
+        "    Typed = Table.TransformColumnTypes(Data, {\n"
+        f"{types}\n"
+        '    }, "en-US")\n'
+        "in\n"
+        "    Typed"
+    )
+    if view in BY_DAY:
+        # Big day-by-day table: read one day at a time, so no request has to skip past hundreds of
+        # thousands of rows (deep pages get slow, and the API stops any query after 3 seconds).
+        return (
+            "let\n"
+            "    Get = (q as record) as list =>\n"
+            "        Json.Document(Web.Contents(SupabaseUrl, [\n"
+            f'            RelativePath = "rest/v1/{view}", Query = q,\n'
+            '            ApiKeyName = "apikey", Headers = [Accept = "application/json"]])),\n'
+            "    GetPage = (day as text, offset as number) as list =>\n"
+            f'        Get([select = "*", #"date" = "eq." & day, order = "product_id", offset = Text.From(offset), limit = "10000"]),\n'
+            "    GetDay = (day as text) as list => List.Combine(List.Generate(\n"
+            "        () => [offset = 0, rows = GetPage(day, 0)],\n"
+            "        each List.Count([rows]) > 0,\n"
+            "        each [offset = [offset] + List.Count([rows]), rows = GetPage(day, [offset] + List.Count([rows]))],\n"
+            "        each [rows])),\n"
+            "    First = Get([select = \"date\", order = \"date\", limit = \"1\"]),\n"
+            "    Today = Date.From(DateTimeZone.SwitchZone(DateTimeZone.UtcNow(), 3)),\n"
+            "    FirstDay = if List.IsEmpty(First) then Today else Date.FromText(First{0}[date]),\n"
+            "    Days = List.Transform({0 .. Duration.Days(Today - FirstDay) + 1},\n"
+            '        each Date.ToText(Date.AddDays(FirstDay, _), "yyyy-MM-dd")),\n'
+            "    Rows = List.Combine(List.Transform(Days, GetDay)),\n"
+            + tail
+        )
     return (
         "let\n"
         "    GetPage = (offset as number) as list =>\n"
@@ -233,13 +267,7 @@ def m_source(view: str, cols) -> str:
         "        each [offset = [offset] + List.Count([rows]), rows = GetPage([offset] + List.Count([rows]))],\n"
         "        each [rows]),\n"
         "    Rows = List.Combine(Pages),\n"
-        f"    Columns = {{{names}}},\n"
-        "    Data = if List.IsEmpty(Rows) then #table(Columns, {}) else Table.FromRecords(Rows, Columns, MissingField.UseNull),\n"
-        "    Typed = Table.TransformColumnTypes(Data, {\n"
-        f"{types}\n"
-        '    }, "en-US")\n'
-        "in\n"
-        "    Typed"
+        + tail
     )
 
 
