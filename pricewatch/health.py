@@ -17,7 +17,8 @@ SITES = ("Naivas", "Foodplus", "Quickmart")   # crawled daily (Carrefour is hand
 # late (05:00-16:00 Nairobi), so Naivas/Foodplus get more slack than Quickmart (PC, 10:00 daily).
 MAX_AGE_HOURS = {"Naivas": 36, "Foodplus": 36, "Quickmart": 26}
 MIN_OFFER_DETAILS = 20                        # fewer than this running = offer capture isn't working
-DROP_WARN = 0.10                             # products seen fell >10% below the 7-day median
+PROMO_DROP_WARN = 0.40                        # running promos fell >40% below the 7-day median
+DROP_WARN = 0.10                            # products seen fell >10% below the 7-day median
 DB_LIMIT_MB = 500
 
 
@@ -61,7 +62,16 @@ def daily(cur) -> list[str]:
     promos = dict(cur.fetchall())
     print("\nRunning now: " + ", ".join(f"{s} {promos.get(s, 0):,} promos / {offers.get(s, 0):,} offer details"
                                        for s in SITES))
+    # a site hiding its promo prices for a while looks like thousands of promos ending at once
+    cur.execute("""SELECT competitor, percentile_cont(0.5) WITHIN GROUP (ORDER BY n) FROM (
+                       SELECT p.competitor, d.date, sum(d.on_promo) AS n
+                       FROM v_daily_prices d JOIN products p ON p.id = d.product_id
+                       WHERE d.date < %s AND d.date >= %s - 7 GROUP BY 1, 2) x GROUP BY 1""", (today, today))
+    usual = {c: float(n) for c, n in cur.fetchall()}
     for s in SITES:
+        if usual.get(s) and promos.get(s, 0) < usual[s] * (1 - PROMO_DROP_WARN):
+            problems.append(f"{s}: only {promos.get(s, 0):,} promos running, usual is about {usual[s]:,.0f}. "
+                            "Check a few products on the site: if they're still on promo, re-run this site")
         if not promos.get(s):
             problems.append(f"{s}: no promos recorded as running (unusual)")
         if offers.get(s, 0) < MIN_OFFER_DETAILS:
