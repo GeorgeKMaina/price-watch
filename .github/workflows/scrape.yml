@@ -1,7 +1,9 @@
 name: Scrape prices
 
-# Each competitor's full catalogue is crawled in its own parallel job and written to the
-# Supabase database (secret DATABASE_URL). Nothing is committed to this repo: it only holds code.
+# Each competitor's full catalogue is crawled in its own parallel job. Results go to the Supabase
+# database (secret DATABASE_URL) and/or Databricks (secrets DATABRICKS_HOST + DATABRICKS_CLIENT_ID +
+# DATABRICKS_CLIENT_SECRET, or DATABRICKS_TOKEN; see DATABRICKS_SETUP.md). A secret that isn't set is
+# simply skipped. Nothing is committed to this repo: it only holds code.
 
 on:
   schedule:
@@ -37,6 +39,10 @@ jobs:
       - name: Crawl ${{ matrix.scraper }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: python -m pricewatch.run --only ${{ matrix.scraper }}
 
   saved-pages-and-labels:
@@ -53,6 +59,10 @@ jobs:
       - name: Import saved Carrefour pages
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+          DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
+          DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
+          DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
         run: python -m pricewatch.run --only carrefour
       - name: Re-apply config/product_map.csv labels
         env:
