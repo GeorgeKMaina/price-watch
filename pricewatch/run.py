@@ -1,4 +1,5 @@
-"""Run scrapers and store the results in the database (Supabase / PostgreSQL).
+"""Run scrapers and store the results: Supabase / PostgreSQL (DATABASE_URL) and/or Databricks
+(DATABRICKS_HOST + a token, see DATABRICKS_SETUP.md). Either one, or both side by side.
 
     python -m pricewatch.run                       # all scrapers
     python -m pricewatch.run --only naivas         # one scraper (module name)
@@ -22,7 +23,7 @@ import traceback
 import scrapers
 from scrapers._utils import parse_price
 
-from . import config, db
+from . import config, databricks_sink, db
 
 
 def discover(only: list[str] | None = None):
@@ -117,7 +118,7 @@ def _fresh(conn):
 def run_one(conn, name: str, module, rules):
     """Returns (ok, conn): conn may be a new connection if the old one was dropped."""
     competitor = getattr(module, "COMPETITOR", name)
-    run_id = db.start_run(conn, competitor)
+    run_id = db.start_run(conn, competitor) if conn is not None else None
     ts = db.now_utc()
     items, skipped, error = [], 0, None
     allow_empty = getattr(module, "ALLOW_EMPTY", False)   # e.g. no new hand-saved pages today
@@ -138,10 +139,29 @@ def run_one(conn, name: str, module, rules):
         error = f"{type(e).__name__}: {e}"
         traceback.print_exc()
 
+    if not items and not allow_empty and error is None:
+        error = "RuntimeError: scraper returned no valid items (site layout changed or blocked?)"
+
+    # Databricks first: a Supabase problem must not stop the day's file from reaching Databricks.
+    dbx_error = None
+    if databricks_sink.configured() and (items or error):
+        try:
+            status_now = "ok" if error is None else ("partial" if items else "failed")
+            path = databricks_sink.upload_run(competitor, ts, items, status_now, error, skipped)
+            print(f"    uploaded to Databricks: {path}")
+        except Exception as e:  # noqa: BLE001
+            dbx_error = f"{type(e).__name__}: {e}"
+            print(f"    ! Databricks upload failed: {dbx_error}")
+
+    if conn is None:              # Databricks only
+        status = "ok" if error is None and dbx_error is None else ("partial" if items and dbx_error is None else "failed")
+        seen = len({i["sku"] for i in items})
+        print(f"  {'ok  ' if status == 'ok' else status.upper()} {competitor}: {seen} products seen"
+              + (f", {skipped} skipped" if skipped else "") + (f" | {error or dbx_error}" if status != "ok" else ""))
+        return status == "ok", conn
+
     conn = _fresh(conn)
     try:
-        if not items and not allow_empty and error is None:
-            error = "RuntimeError: scraper returned no valid items (site layout changed or blocked?)"
         written = db.save_items(conn, run_id, competitor, items, ts) if items else 0
         status = "ok" if error is None else ("partial" if items else "failed")
         db.finish_run(conn, run_id, status, len({i["sku"] for i in items}), written, error[:2000] if error else None)
@@ -164,7 +184,9 @@ def run_one(conn, name: str, module, rules):
         print(f"  ok   {msg}")
     else:
         print(f"  {status.upper()} {msg} | {error}")
-    return status == "ok", conn
+    if dbx_error:
+        print(f"  ! {competitor}: saved to Supabase, but the Databricks upload failed (see above)")
+    return status == "ok" and dbx_error is None, conn
 
 
 def main(argv=None) -> int:
@@ -185,8 +207,17 @@ def main(argv=None) -> int:
     timer.daemon = True
     timer.start()
 
-    conn = db.connect()
-    db.apply_schema(conn)          # creates tables on first use, refreshes views
+    db._load_dotenv()
+    use_db = bool(os.environ.get("DATABASE_URL"))
+    use_dbx = databricks_sink.configured()
+    if not use_db and not use_dbx:
+        print("Nothing to save to: set DATABASE_URL (Supabase) and/or the DATABRICKS_* settings (DATABRICKS_SETUP.md).")
+        return 1
+    print("Saving to: " + " + ".join(x for x, on in (("Supabase", use_db), ("Databricks", use_dbx)) if on))
+    conn = None
+    if use_db:
+        conn = db.connect()
+        db.apply_schema(conn)      # creates tables on first use, refreshes views
     rules = config.load_map()
     found = list(discover(args.only))
     if not found:
@@ -197,7 +228,8 @@ def main(argv=None) -> int:
     for name, module in found:
         ok, conn = run_one(conn, name, module, rules)
         results.append(ok)
-    conn.close()
+    if conn is not None:
+        conn.close()
     failed = results.count(False)
     print(f"Done: {len(results) - failed} ok, {failed} failed or partial")
     return 1 if failed else 0
